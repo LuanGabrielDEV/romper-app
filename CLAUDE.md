@@ -50,7 +50,7 @@ deno test supabase/functions
 
 ## Regras invioláveis: UI e design system
 1. **Só tokens/classes da marca.** Nenhum hex, px solto, `shadow-*` ou cor fora de `design-tokens.css`. Espaço só nos degraus `1·2·3·4·5·6·8·10·12·16·20·24` (nada de `p-7`).
-2. **Uma ação principal terracota por tela**; no máximo 1 arco (`rounded-arch`) e 1 itálico de destaque (`.accent`).
+2. **Blocos tonais com papel fixo** (DS §1): `tone-olive` ouvir/avançar · `tone-sand` refletir · `tone-clay` agir · `tone-card` informação · `tone-cocoa` player. **Uma ação principal por tela** (pílula terracota, play ou FAB oliva). Oliva = progresso. Arco e `.accent` só em boas-vindas, paywall e celebração.
 3. **Microcopy sem culpa** (DS §2.8): nada de "atrasada", "perdeu", "bloqueado" seco; botão diz o resultado ("Salvar minha resposta").
 4. **WCAG 2.2 AA** (DS §2.6): alvo ≥ 44 px, foco visível, cor nunca sozinha, contraste da tabela DS §2.2, `prefers-reduced-motion`, safe areas, zoom de 200%.
 5. Todo componente cobre padrão, hover, foco, pressionado, desabilitado, carregando, vazio e erro.
@@ -78,6 +78,6 @@ deno test supabase/functions
   - nenhum token pode ter o nome de uma variável do tema (`--text-*`, `--radius-*`, `--shadow-*`…), porque o tema gera `--x: var(--x)`. Por isso os tokens usam `--font-size-*`, `--corner-*`, `--elevation-*`, `--easing-*`;
   - o namespace de cor é único para bg/text/border: o estado "dia atual" é `today` (`current` é reservado);
   - `rounded-full` existe fixo no Tailwind; prefira `rounded-pill`.
-- Dentro de `bg-aurora`, `kicker` e `.accent` escurecem sozinhos (contraste no fim do gradiente). Não force a cor.
+- `tone-*` e `bg-aurora` **redefinem tokens de texto por escopo** (ex.: `text-ink` vira creme em `tone-olive`, `text-muted` sobe para o tom de leitura em `tone-clay`). Não force cor dentro deles e nunca use creme com transparência sobre cor.
 - O envio de e-mail padrão do Supabase só entrega para a equipe. O beta exige SMTP próprio (P3, até 12/12).
 - O `publish_at` do admin é sempre digitado em horário de Brasília. Converta e teste (22/12 04h BRT = 07h UTC).

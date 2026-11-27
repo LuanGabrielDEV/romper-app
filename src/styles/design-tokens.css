@@ -3,6 +3,9 @@
    -----------------------------------------------------------------------------
    Fonte visual: site de vendas do evento (https://acoragempararomper.vercel.app/),
    inspecionado em 27/11/2026 com Playwright (estilos computados + capturas).
+   Revisão 1 (27/11/2026): direção "editorial moderno em blocos tonais", a partir
+   dos mockups de referência do produto: cards em cor (oliva, areia, argila),
+   player imersivo cacau, rótulos em caixa-alta, oliva como cor de progresso.
    Guia de uso: DESIGN_SYSTEM.md. Integração Tailwind: src/styles/tailwind.css.
 
    3 camadas (nunca pule camadas):
@@ -42,9 +45,13 @@
      =========================================================================== */
 
   /* Areia / linho / nude — fundos e superfícies */
-  --p-areia-50:   #fdfbf8; /* [DERIVADO] folha mais clara: cards sobre linho */
-  --p-areia-100:  #fbf8f3; /* [SITE] fundo do body */
+  --p-areia-0:    #fffcf8; /* [MOCKUP] card claro ("branco quente") */
+  --p-areia-50:   #fdfbf8; /* [DERIVADO] */
+  --p-areia-100:  #fbf8f3; /* [SITE] fundo do body do site; creme do texto sobre cor */
+  --p-areia-150:  #f6f1ea; /* [MOCKUP] fundo do app (um tom abaixo do card) */
   --p-linho-200:  #f5eae0; /* [SITE] fundo das seções alternadas */
+  --p-linho-300:  #ede2d3; /* [MOCKUP] card "areia" (pergunta do dia, vitórias) */
+  --p-argila-300: #e6c6b2; /* [MOCKUP] card "argila" (atividade, ações, barras) */
   --p-nude-300:   #ebd8c9; /* [SITE] tiles de ícone, faixas, divisórias */
   --p-nude-400:   #ddbfa9; /* [DERIVADO] linha fina (decorativa, 1.6:1) */
   --p-nude-500:   #c9a58b; /* [DERIVADO] contorno das molduras em arco */
@@ -65,8 +72,13 @@
   --p-oliva-50:   #eceee5; /* [DERIVADO] */
   --p-oliva-100:  #dce1d3; /* [DERIVADO] */
   --p-oliva-500:  #5b6b4f; /* [DERIVADO] */
+  --p-oliva-550:  #5f6a43; /* [MOCKUP ajustado] card do áudio, anel, pontos, slider (creme 5.5:1) */
   --p-oliva-600:  #46543d; /* [SITE] subtítulos e banda do rodapé */
   --p-oliva-700:  #343f2d; /* [DERIVADO] pressionado sobre oliva */
+
+  /* Cacau-mel — player imersivo [MOCKUP] */
+  --p-mel-500:    #8a5a3f; /* topo do gradiente (creme 5.5:1) */
+  --p-mel-800:    #4e2f20; /* base do gradiente */
 
   /* Ocre — espera, "em breve", rótulos em itálico */
   --p-ocre-50:    #f6eddf; /* [DERIVADO] */
@@ -79,6 +91,8 @@
 
   /* Gradiente do arco do hero [SITE] */
   --p-gradiente-aurora: linear-gradient(180deg, #fff8f2 0%, #fbebdd 50%, #f1d8c4 100%);
+  /* Gradiente do player imersivo [MOCKUP] */
+  --p-gradiente-cacau: linear-gradient(180deg, var(--p-mel-500) 0%, #6f4431 55%, var(--p-mel-800) 100%);
 
   /* Tipografia */
   --p-font-serif: "Libre Caslon Text", "Libre Caslon", Georgia, "Times New Roman", serif;
@@ -89,11 +103,19 @@
      =========================================================================== */
 
   /* --- Superfícies (60%) ------------------------------------------------------ */
-  --surface-canvas:   var(--p-areia-100);    /* fundo do app */
-  --surface-sunken:   var(--p-linho-200);    /* seção recuada, grupo de configurações */
-  --surface-raised:   var(--p-areia-50);     /* card sobre canvas ou linho */
-  --surface-accent:   var(--p-nude-300);     /* tile de ícone, chip, trilho da barra de progresso */
+  --surface-canvas:   var(--p-areia-150);    /* fundo do app */
+  --surface-sunken:   var(--p-linho-300);    /* seção recuada, grupo de configurações */
+  --surface-raised:   var(--p-areia-0);      /* card claro (padrão) */
+  --surface-accent:   var(--p-nude-300);     /* tile de ícone, chip */
   --surface-inverse:  var(--p-oliva-600);    /* banda de celebração e de privacidade */
+
+  /* Blocos tonais (cards em cor). Use via utilidades tone-* (tailwind.css),
+     que também ajustam texto, rótulo e texto secundário para manter o contraste. */
+  --surface-sand:     var(--p-linho-300);    /* pergunta do dia, vitórias, trilha 1 */
+  --surface-clay:     var(--p-argila-300);   /* atividade, ações, trilha 2 */
+  --surface-terra:    var(--p-mel-500);      /* trilha 3 (marrom quente, creme 5.5) */
+  --surface-olive:    var(--p-oliva-550);    /* áudio do dia, trilha 4 */
+  --surface-cocoa:    var(--p-gradiente-cacau); /* player imersivo */
   --surface-brand:    var(--p-terracota-500);
   --surface-overlay:  rgb(43 33 28 / 0.40);  /* véu atrás de modais e sheets */
   --surface-glass:    rgb(251 248 243 / 0.92); /* bottom nav + backdrop-filter */
@@ -110,6 +132,8 @@
   --text-on-brand:    var(--p-areia-100);    /*  5.8 em terracota-500 · 7.9 em terracota-600 */
   --text-on-inverse:  var(--p-areia-100);    /*  7.6 em oliva-600 */
   --text-on-inverse-accent: var(--p-nude-300); /* 5.9 em oliva-600 (itálico de destaque) */
+  --text-on-tone:     var(--p-areia-100);    /* creme sobre oliva 5.5 · terra 7.9 · cacau ≥ 5.5 */
+  --text-eyebrow:     var(--p-cacau-600);    /* rótulo em caixa-alta: 6.3 no card · 5.1 na areia */
   --text-kicker-on-aurora: var(--p-ocre-600);      /* 5.7 no fim do gradiente (ocre-500 reprova: 4.2) */
   --text-accent-on-aurora: var(--p-terracota-600); /* 6.1 no fim do gradiente (terracota-500: 4.5) */
   --text-link:        var(--p-terracota-500);
@@ -132,6 +156,12 @@
   --action-secondary-bg-hover: var(--p-linho-200);
   --action-danger-bg:          var(--p-tijolo-600);
   --action-danger-fg:          var(--p-areia-100);
+
+  /* --- Progresso e visualização (oliva = avanço) --------------------------------- */
+  --progress-fill:   var(--p-oliva-550);     /* anel, pontos, slider, barra da semana atual: 5.7 no card */
+  --progress-track:  var(--p-linho-300);     /* trilho decorativo (o valor sempre aparece em texto) */
+  --chart-bar:       var(--p-argila-300);    /* barras das outras semanas (decorativas + tabela sr-only) */
+  --chart-bar-current: var(--p-oliva-550);
 
   /* --- Estados da jornada (ver DESIGN_SYSTEM.md §4) ------------------------------ */
   --state-done-bg:      var(--p-oliva-50);
@@ -173,6 +203,7 @@
   --weight-bold:    700;
 
   /* Escala (base 16px, razão ~1.2, fluida até 768px). [SITE] desktop: 60/48/30/24/20/18/14 */
+  --font-size-eyebrow: 0.75rem;                                  /* 12 — rótulo em caixa-alta, bold */
   --font-size-xs:   0.8125rem;                                   /* 13 — legenda, tempo do player */
   --font-size-sm:   0.875rem;                                    /* 14 — rótulos, meta [SITE] */
   --font-size-base: 1rem;                                        /* 16 — UI, botões pequenos */
@@ -191,7 +222,7 @@
   --letter-spacing-display: -0.01em; /* [SITE] -0.6px em 60px */
   --letter-spacing-normal:  0;
   --letter-spacing-kicker:  0.01em;  /* rótulo itálico em ocre (serif, sem caixa-alta) */
-  --letter-spacing-caps:    0.06em;  /* raro: rótulos curtos em caixa-alta na sans */
+  --letter-spacing-caps:    0.08em;  /* rótulo em caixa-alta ("ÁUDIO DO DIA · 3 MIN") */
 
   --measure-reading: 36rem;    /* ~65 caracteres em 18px */
 
@@ -229,14 +260,14 @@
   /* --- Raios -------------------------------------------------------------------- */
   --corner-sm:   0.5rem;   /*  8 — chips internos, input */
   --corner-md:   0.75rem;  /* 12 — tile de ícone [SITE] */
-  --corner-lg:   1.25rem;  /* 20 — cards, fotos [SITE] */
-  --corner-xl:   1.75rem;  /* 28 — sheet / modal */
+  --corner-lg:   1.5rem;   /* 24 — cards tonais [MOCKUP] (site: 20) */
+  --corner-xl:   2rem;     /* 32 — sheet / modal */
   --corner-pill: 9999px;   /* botões, chips, nav ativa [SITE] */
   --corner-arch: 9999px 9999px var(--corner-lg) var(--corner-lg); /* moldura em arco [SITE] */
 
   /* --- Elevação: luz quente, nunca preto puro --------------------------------- */
   --elevation-flat:    none;
-  --elevation-raised:  0 1px 2px rgb(43 33 28 / 0.05), 0 6px 20px -12px rgb(43 33 28 / 0.12);
+  --elevation-raised:  0 1px 2px rgb(43 33 28 / 0.04), 0 10px 28px -18px rgb(43 33 28 / 0.22);
   --elevation-overlay: 0 8px 40px -8px rgb(43 33 28 / 0.12); /* [SITE] */
   --elevation-modal:   0 24px 64px -16px rgb(43 33 28 / 0.24);
 
@@ -277,7 +308,7 @@
   /* Card */
   --c-card-bg:      var(--surface-raised);
   --c-card-radius:  var(--corner-lg);
-  --c-card-padding: var(--space-6);
+  --c-card-padding: var(--space-5);
   --c-card-shadow:  var(--elevation-raised);
 
   /* Moldura em arco (assinatura visual): contorno fino + respiro + interior aurora */
@@ -286,10 +317,13 @@
   --c-arch-border:       1px solid var(--border-frame);
   --c-arch-inner-bg:     var(--surface-aurora);
 
-  /* Player de áudio */
-  --c-player-track:       var(--surface-accent);
-  --c-player-fill:        var(--p-terracota-500);
-  --c-player-thumb:       var(--p-terracota-600);
+  /* Player de áudio (card do dia em oliva + tela imersiva em cacau) */
+  --c-player-track:       rgb(251 248 243 / 0.35); /* barras da onda ainda não tocadas */
+  --c-player-fill:        var(--p-areia-100);      /* barras já tocadas */
+  --c-player-thumb:       var(--p-areia-100);
+  --c-player-button-bg:   var(--p-areia-100);      /* play redondo creme, ícone cacau */
+  --c-player-button-fg:   var(--p-cacau-900);
+  --c-player-rings:       rgb(251 248 243 / 0.08); /* anéis concêntricos ao redor do monograma */
   --c-player-track-height: 0.375rem; /* 6 — área de toque real de 44 via padding */
   --c-player-play-size:   4rem;      /* 64 */
 
@@ -304,16 +338,22 @@
   --c-step-line:   var(--border-hairline);
 
   /* Bottom nav */
-  --c-nav-bg:            var(--surface-glass);
+  --c-nav-bg:            rgb(255 252 248 / 0.94);
   --c-nav-blur:          16px;
   --c-nav-border:        var(--border-hairline);
   --c-nav-fg:            var(--text-muted);
-  --c-nav-fg-active:     var(--p-terracota-600);
-  --c-nav-indicator-bg:  var(--p-terracota-50);
+  --c-nav-fg-active:     var(--p-oliva-600);   /* 7.9 no card */
+  --c-nav-indicator-bg:  var(--p-oliva-550);   /* ponto acima do rótulo ativo */
+
+  /* Trilhas: uma cor por etapa do método (ordem fixa) */
+  --c-track-1-bg: var(--surface-sand);  --c-track-1-fg: var(--text-primary);  /* Reconhecer */
+  --c-track-2-bg: var(--surface-clay);  --c-track-2-fg: var(--text-primary);  /* Romper */
+  --c-track-3-bg: var(--surface-terra); --c-track-3-fg: var(--text-on-tone);  /* Mudar a Relação */
+  --c-track-4-bg: var(--surface-olive); --c-track-4-fg: var(--text-on-tone);  /* Partir para a Ação */
 
   /* Escala de confiança 0–10 */
   --c-scale-step-size: var(--touch-target);
-  --c-scale-selected-bg: var(--p-terracota-500);
+  --c-scale-selected-bg: var(--p-oliva-550);
   --c-scale-selected-fg: var(--p-areia-100);
 }
 
@@ -373,6 +413,7 @@ body {
     --text-body: var(--p-cacau-900);
     --border-hairline: var(--p-cacau-400);
     --border-control: var(--p-cacau-700);
+    --surface-olive: var(--p-oliva-600);
   }
 }
 

@@ -153,13 +153,14 @@ Legenda: **Arquivos** · **Fazer** · **Aceite** (verificável) · **Depende de*
 - **Depende de:** S1-03
 
 #### [ ] S1-10 · Componentes base (os que S1/S2 usam)
-- **Arquivos:** `src/ui/{Button,IconButton,Card,ArchFrame,Banner,Field,TextArea,Sheet,Dialog,Skeleton,EmptyState,StepIndicator,ProgressBar}.tsx` + `*.test.tsx`, `src/features/dev/UiGallery.tsx`
-- **Fazer:** implementar conforme DS §3, com variantes por prop tipada (sem `className` arbitrário para cor) e todos os estados (padrão, hover, foco, pressionado, desabilitado, carregando).
+- **Arquivos:** `src/ui/{Button,IconButton,Card,Eyebrow,ProgressRing,ProgressBar,StreakDots,BarChart,StatTile,Fab,ArchFrame,Banner,Field,TextArea,Sheet,Dialog,Skeleton,EmptyState}.tsx` + `*.test.tsx`, `src/features/dev/UiGallery.tsx`, `tests/e2e/contrast.spec.ts`
+- **Fazer:** implementar conforme DS §3, com variantes por prop tipada (`<Card tone="olive">`, sem `className` arbitrário para cor) e todos os estados (padrão, hover, foco, pressionado, desabilitado, carregando). Teste de contraste computado (texto × fundo real, inclusive extremos de gradiente) rodando na galeria.
 - **Aceite:**
   - Vitest + Testing Library + `vitest-axe`: 0 violações em cada componente;
   - `Button` com `loading` tem `aria-busy` e mantém o rótulo;
   - `Sheet` prende o foco e fecha com Esc;
-  - a galeria `/dev/ui` renderiza todos.
+  - a galeria `/dev/ui` renderiza todos;
+  - `contrast.spec.ts` sem reprovação na galeria.
 - **Depende de:** S1-03
 
 #### [ ] S1-11 · Auth (e-mail e senha) + consentimento LGPD
@@ -190,7 +191,7 @@ Legenda: **Arquivos** · **Fazer** · **Aceite** (verificável) · **Depende de*
 #### [ ] S1-13 · Tela Hoje v0 (ponta a ponta, sem player avançado)
 - **Arquivos:** `src/features/today/{TodayScreen,DayHeader,QuestionCard,ActivityCard,PaceHint}.tsx`
 - **Fazer:**
-  - layout DS §4.1 com `<audio>` nativo provisório que chama `record_audio_progress` a cada 15 s e no fim;
+  - layout DS §4.1 (saudação, card de progresso com anel, card do áudio `tone-olive`, pergunta `tone-sand`, atividade `tone-clay`) com `<audio>` nativo provisório que chama `record_audio_progress` a cada 15 s e no fim;
   - resposta via insert em `journal_entries` (`reflection_answer`, `client_id`);
   - `mark_activity_done`;
   - as 3 etapas independentes (D-08);
@@ -236,13 +237,13 @@ Legenda: **Arquivos** · **Fazer** · **Aceite** (verificável) · **Depende de*
 - **Depende de:** S1-13
 
 #### [ ] S2-02 · Player de áudio: núcleo (TDD)
-- **Arquivos:** `src/features/today/player/{usePlayer.ts,playerMachine.ts,AudioCard.tsx,SeekBar.tsx}` + testes
+- **Arquivos:** `src/features/today/player/{usePlayer.ts,playerMachine.ts,AudioCard.tsx,ImmersivePlayer.tsx,Waveform.tsx}` + testes
 - **Fazer:**
   - máquina de estados `idle | loading | ready | playing | paused | ended | error`;
   - ±15 s;
-  - `SeekBar` com `role="slider"` e `aria-valuetext` por extenso;
+  - `Waveform` como barra de busca (`role="slider"`, setas ±5 s, `aria-valuetext` por extenso);
   - URL assinada (`createSignedUrl`, 1 h) renovada ao expirar;
-  - AudioCard em arco (DS §4.1).
+  - AudioCard `tone-olive` + **player imersivo** `tone-cocoa` com anéis e monograma, aberto com transição de expansão (`06-transitions-dev`) e fechado arrastando para baixo (DS §3, §4.1).
 - **Aceite:**
   - Vitest: transições da máquina, inclusive erro de rede → `error` com "Tentar de novo";
   - ±15 s respeita 0 e a duração;

@@ -33,6 +33,10 @@
   --color-brand:   var(--surface-brand);
   --color-overlay: var(--surface-overlay);
   --color-glass:   var(--surface-glass);
+  --color-sand:    var(--surface-sand);
+  --color-clay:    var(--surface-clay);
+  --color-terra:   var(--surface-terra);
+  --color-olive:   var(--surface-olive);
 
   /* Texto → text-* */
   --color-ink:               var(--text-primary);
@@ -45,6 +49,8 @@
   --color-on-brand:          var(--text-on-brand);
   --color-on-inverse:        var(--text-on-inverse);
   --color-on-inverse-accent: var(--text-on-inverse-accent);
+  --color-on-tone:           var(--text-on-tone);
+  --color-eyebrow:           var(--text-eyebrow);
   --color-link:              var(--text-link);
   --color-link-hover:        var(--text-link-hover);
 
@@ -63,6 +69,12 @@
   --color-secondary-hover: var(--action-secondary-bg-hover);
   --color-danger:         var(--action-danger-bg);
   --color-on-danger:      var(--action-danger-fg);
+
+  /* Progresso e gráficos */
+  --color-progress:       var(--progress-fill);
+  --color-progress-track: var(--progress-track);
+  --color-bar:            var(--chart-bar);
+  --color-bar-current:    var(--chart-bar-current);
 
   /* Estados da jornada: <estado> = texto/ícone/sólido · <estado>-soft = fundo */
   --color-done:          var(--state-done-fg);
@@ -97,6 +109,9 @@
 
   /* Tamanho + altura de linha padrão de cada degrau (text-md já traz leading 1.7) */
   --text-*: initial;
+  --text-eyebrow: var(--font-size-eyebrow);
+  --text-eyebrow--line-height: var(--line-height-normal);
+  --text-eyebrow--letter-spacing: var(--letter-spacing-caps);
   --text-xs:   var(--font-size-xs);
   --text-xs--line-height: var(--line-height-normal);
   --text-sm:   var(--font-size-sm);
@@ -230,7 +245,75 @@
   &:active { transform: scale(var(--press-scale)); }
 }
 
-/* Rótulo em itálico serifado ocre (o "Palestrante convidada" do site) */
+/* Rótulo em caixa-alta (padrão do app): <p class="eyebrow">Áudio do dia · 3 min</p> */
+@utility eyebrow {
+  font-family: var(--font-sans);
+  font-size: var(--font-size-eyebrow);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--letter-spacing-caps);
+  text-transform: uppercase;
+  color: var(--text-eyebrow);
+}
+
+/* Blocos tonais: fundo + texto + rótulo + texto secundário com contraste garantido.
+   Use no card inteiro: <article class="tone-olive rounded-lg p-5">…</article> */
+@utility tone-card {
+  background-color: var(--surface-raised);
+  color: var(--text-body);
+}
+@utility tone-sand {
+  background-color: var(--surface-sand);
+  color: var(--text-body);
+}
+@utility tone-clay {
+  background-color: var(--surface-clay);
+  color: var(--text-primary);
+  /* muted (#6b5b51) reprova na argila (4.0): sobe para o tom de leitura (5.6) */
+  --text-muted: var(--text-body);
+  --text-eyebrow: var(--text-body);
+}
+@utility tone-olive {
+  background-color: var(--surface-olive);
+  color: var(--text-on-tone);
+  /* creme com opacidade reprova no oliva: tudo em creme pleno, hierarquia por tamanho */
+  --text-primary: var(--text-on-tone);
+  --text-body: var(--text-on-tone);
+  --text-muted: var(--text-on-tone);
+  --text-eyebrow: var(--text-on-tone);
+  --progress-fill: var(--text-on-tone);
+  --progress-track: var(--c-player-track);
+  --focus-ring-color: var(--text-on-tone);
+}
+@utility tone-terra {
+  background-color: var(--surface-terra);
+  color: var(--text-on-tone);
+  --text-primary: var(--text-on-tone);
+  --text-body: var(--text-on-tone);
+  --text-muted: var(--text-on-tone);
+  --text-eyebrow: var(--text-on-tone);
+  --progress-fill: var(--text-on-tone);
+  --progress-track: var(--c-player-track);
+  --focus-ring-color: var(--text-on-tone);
+}
+@utility tone-cocoa {
+  background-image: var(--surface-cocoa);
+  color: var(--text-on-tone);
+  --text-primary: var(--text-on-tone);
+  --text-body: var(--text-on-tone);
+  --text-muted: var(--text-on-tone);
+  --text-eyebrow: var(--text-on-tone);
+  --focus-ring-color: var(--text-on-tone);
+}
+
+/* Anéis concêntricos do player imersivo (decorativos, aria-hidden) */
+@utility rings {
+  background-image: radial-gradient(circle, transparent 0 34%, var(--c-player-rings) 34% 46%,
+    transparent 46% 50%, var(--c-player-rings) 50% 62%, transparent 62% 66%,
+    var(--c-player-rings) 66% 78%, transparent 78%);
+  border-radius: var(--corner-pill);
+}
+
+/* Rótulo em itálico serifado ocre (o "Palestrante convidada" do site) — uso raro */
 @utility kicker {
   font-family: var(--font-serif);
   font-style: italic;
