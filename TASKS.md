@@ -12,7 +12,7 @@
 | **Sprint** | S1 · Base (27/11 → 03/12) |
 | **Próxima tarefa** | **S1-05** Projetos Supabase e migrations aplicadas (projeto `sxktmakrfooipiccdadi`) |
 | **Concluído** | Etapas 1–4 de planejamento · migrations + 57 cenários SQL · tokens + Tailwind v4 · **S1-01**, **S1-02** (CI verde no GitHub), **S1-03**, **S1-04** (27/11) |
-| **Bloqueios ativos** | P6 (confirmar beta) até 05/12 · S1-05 precisa do ref do projeto Supabase + token de acesso (formulário seguro) |
+| **Bloqueios ativos** | **S1-05:** token do Supabase como *Network secret* de `api.supabase.com` no ambiente `romper-app` (Edit → Network secrets) + nova sessão · P6 (confirmar beta) até 05/12 |
 | **Decisões recentes** | D-08, D-10, D-11 (SPECS §4) |
 
 ---
