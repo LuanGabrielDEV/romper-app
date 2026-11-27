@@ -10,8 +10,8 @@
 | Campo | Valor |
 |---|---|
 | **Sprint** | S1 · Base (27/11 → 03/12) |
-| **Próxima tarefa** | **S1-02** CI no GitHub Actions |
-| **Concluído** | Etapas 1–4 de planejamento · migrations + 57 cenários SQL · tokens + Tailwind v4 · **S1-01** (27/11) |
+| **Próxima tarefa** | **S1-04** PWA com `injectManifest` |
+| **Concluído** | Etapas 1–4 de planejamento · migrations + 57 cenários SQL · tokens + Tailwind v4 · **S1-01**, **S1-02** (CI verde no GitHub), **S1-03** (27/11) |
 | **Bloqueios ativos** | P6 (confirmar beta) até 05/12 · S1-05 precisa do ref do projeto Supabase + token de acesso (formulário seguro) |
 | **Decisões recentes** | D-08, D-10, D-11 (SPECS §4) |
 
@@ -53,22 +53,23 @@ Legenda: **Arquivos** · **Fazer** · **Aceite** (verificável) · **Depende de*
 - **Aceite:** `npm run typecheck && npm run lint && npm run build` passam; um arquivo com `any` faz o `lint` falhar.
 - **Depende de:** —
 
-#### [ ] S1-02 · CI no GitHub Actions
+#### [x] S1-02 · CI no GitHub Actions
 - **Arquivos:** `.github/workflows/ci.yml`
 - **Fazer:** jobs `lint`, `typecheck`, `test` (Vitest), `build` e `db` (serviço `postgres:16` + roles + `supabase/tests/run_local.sh`), com cache de npm.
 - **Aceite:** PR da branch da sprint com todos os jobs verdes; `db` acusa falha ao quebrar um cenário de propósito (testar uma vez e reverter).
 - **Depende de:** S1-01
 
-#### [ ] S1-03 · Tailwind v4 + fontes + tokens
+#### [x] S1-03 · Tailwind v4 + fontes + tokens
 - **Arquivos:** `vite.config.ts`, `src/main.tsx`, `src/styles/*` (já existem)
 - **Fazer:**
-  - `tailwindcss@4.1.17` + `@tailwindcss/vite`;
+  - `tailwindcss@4.3.5` + `@tailwindcss/vite` (verificações da Etapa 3 refeitas nesta versão);
   - `@fontsource/libre-caslon-text` (400, 400-italic, 700) + `@fontsource-variable/figtree`;
   - `lucide-react`;
   - rota de desenvolvimento `/dev/ui` (só com `import.meta.env.DEV`) reproduzindo `docs/design/amostra-etapa3.png`.
 - **Aceite:**
-  - Playwright `tests/e2e/design-tokens.spec.ts`: o fundo do `body` computa `rgb(251, 248, 243)`, o `h1` usa "Libre Caslon Text" e `document.fonts` tem Figtree carregada;
-  - `bg-red-500` não existe no CSS do build (`grep` no `dist`).
+  - Playwright `tests/e2e/design-tokens.spec.ts`: o fundo do `body` computa `rgb(246, 241, 234)` (canvas da Revisão 1), o `h1` usa "Libre Caslon Text" e `document.fonts` tem Figtree carregada;
+  - o mesmo spec lê o CSS do `dist`: sem `bg-red-500`/`shadow-lg`/`font-sans` e sem `--x: var(--x)`;
+  - a galeria não entra no build de produção.
 - **Depende de:** S1-01
 
 #### [ ] S1-04 · PWA com `injectManifest`

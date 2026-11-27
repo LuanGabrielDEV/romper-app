@@ -389,6 +389,7 @@ html {
 
 body {
   min-height: 100dvh;
+  background-color: var(--surface-canvas);
   line-height: var(--line-height-normal);
 }
 

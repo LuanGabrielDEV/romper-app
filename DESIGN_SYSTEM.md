@@ -79,7 +79,7 @@ Tailwind @theme inline   --color-canvas: var(--surface-canvas) → classe bg-can
 **Instalação na Sprint 1:**
 
 ```bash
-npm i tailwindcss@4.1.17 @tailwindcss/vite@4.1.17
+npm i tailwindcss@4.3.5 @tailwindcss/vite@4.3.5   # feito na S1-03
 npm i @fontsource/libre-caslon-text @fontsource-variable/figtree lucide-react
 ```
 

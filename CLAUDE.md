@@ -84,6 +84,10 @@ deno test supabase/functions
 - **Versões fixadas de propósito** (`--save-exact`):
   - TypeScript **6.0.x**, não 7: o `typescript-eslint` só aceita < 6.1;
   - ESLint **9**, não 10: o `eslint-plugin-jsx-a11y` não suporta o 10;
-  - `@playwright/test` **1.63.0**: a mesma versão do Chromium pré-instalado.
+  - `@playwright/test` **1.63.0**: a mesma versão do Chromium pré-instalado;
+  - Tailwind **4.3.5** (validado: sem auto-referência, paleta padrão zerada).
   - Antes de subir qualquer um deles, confira as peer dependencies.
+- Testes do Playwright têm `tsconfig.e2e.json` próprio (Node + DOM), porque `page.evaluate` roda no navegador.
+- Regra `react-hooks` (React Compiler): nada de mutar variável dentro do render; extraia para uma função pura.
+- `/dev/ui` (galeria) só existe em `npm run dev`; em produção o código some do build.
 - No `tsconfig.app.json`, `noPropertyAccessFromIndexSignature` exige `obj['chave']`; nos configs de Node (`tsconfig.node.json`) vale a notação com ponto. O lint segue o tsconfig de cada arquivo.

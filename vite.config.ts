@@ -1,10 +1,11 @@
 /// <reference types="vitest/config" />
+import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
-// Tailwind (S1-03) e PWA com injectManifest (S1-04) entram aqui nas próximas tarefas.
+// PWA com injectManifest entra na S1-04.
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), tailwindcss()],
   server: { port: 5173, strictPort: true },
   preview: { port: 4173, strictPort: true },
   // 'hidden': gera .map para monitoramento de erros sem referenciá-los no bundle público
