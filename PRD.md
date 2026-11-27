@@ -191,7 +191,7 @@ Cada épico lista histórias no formato *como… quero… para…* e critérios 
 | **Acessibilidade** | WCAG 2.2 AA: contraste da paleta terrosa validado, alvos de toque ≥ 44 px, legendas/transcrição dos áudios como meta pós-MVP |
 | **Segurança** | RLS em 100% das tabelas; segredos só nas Edge Functions; webhook autenticado e idempotente; nenhum dado de cartão no app |
 | **Privacidade (LGPD)** | Consentimento versionado; minimização (CPF só no Asaas, payloads expurgados em 90 dias); exclusão pelo app; retenção fiscal anonimizada |
-| **Confiabilidade** | Regras críticas cobertas por testes automatizados (56 cenários hoje); webhook com retry por até 7 dias |
+| **Confiabilidade** | Regras críticas cobertas por testes automatizados (57 cenários hoje); webhook com retry por até 7 dias |
 | **Operação** | Todo o conteúdo e as regras ajustáveis pelo admin, sem deploy |
 
 ---
@@ -243,4 +243,4 @@ App nativo (com DRM de áudio) · plano anual · exportação dos dados (portabi
 
 ## 13. Decisões pendentes
 
-Ver `SPECS.md §4` (P1–P11). As que mais afetam o PRD: **preço (P1)**, **login, push e e-mail (P3)**, **textos legais (P4)**, **volume de conteúdo (P5)** e **beta (P6)**.
+Ver `SPECS.md §4` (P1–P7 e P9 em aberto; P8, P10 e P11 resolvidas em 27/11). As que mais afetam o PRD: **preço (P1)**, **login, push e e-mail (P3)**, **textos legais (P4)**, **volume de conteúdo (P5)** e **beta (P6)**.

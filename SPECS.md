@@ -30,7 +30,7 @@ Stack fechada: React + Vite + Tailwind + vite-plugin-pwa · Supabase (Postgres +
 - A contagem é por **dia de conteúdo liberado**, não por dia de calendário: quem pausa não perde os dias grátis.
 - O direito ao dia grátis é **decidido e congelado no momento em que o dia é liberado** (`user_day_progress.granted_free`). Mudar a configuração depois não tira dias já concedidos.
 - Dias marcados como `free` pelo admin (`track_days.access_tier`) são gratuitos para todas, sempre.
-- "Gratuito" dispensa pagamento, **não a ordem da jornada**: um dia `free` só abre quando ela chega nele (ARCHITECTURE §5.1).
+- "Gratuito" dispensa pagamento, **não a ordem da jornada**: um dia `free` só abre quando ela chega nele (ARCHITECTURE §5.1). *(Confirmado em 27/11/2026, D-11.)*
 
 ### RN-02 · Fim do período grátis, cancelamento e inadimplência
 - Sem acesso pago, os **dias pagos ficam bloqueados**, inclusive para ouvir de novo. Os dias grátis continuam acessíveis.
@@ -49,7 +49,7 @@ O dia só é concluído com as **três etapas**:
 2. **Pergunta respondida.** A resposta fica gravada no diário (`journal_entries.kind = 'reflection_answer'`), uma por dia, e pode ser editada depois.
 3. **Atividade marcada como feita.**
 
-> ⚙️ Interpretação adotada para "pergunta respondida que marca a atividade como feita": as três etapas são independentes. Se a intenção era **responder a pergunta já marcar a atividade como feita**, a mudança é de uma linha em `private.on_reflection_answer`. Confirmar.
+> ✅ As três etapas são **independentes**: responder a pergunta **não** marca a atividade como feita. A atividade sempre tem confirmação própria. *(Confirmado em 27/11/2026, D-08.)*
 
 ### RN-05 · Liberação dos dias (regra mista)
 - Ao concluir um dia, **o próximo é liberado na hora**, então ela pode fazer mais de um dia por dia.
@@ -100,7 +100,7 @@ O dia só é concluído com as **três etapas**:
 - **Ninguém além dela lê o diário, nem o admin.** O bloqueio no banco (RLS) não tem exceção para admin. O mesmo vale para as respostas da avaliação. A equipe vê só métricas agregadas.
 - O **consentimento é versionado** e só pode ser acrescentado, nunca alterado (`consents`). A versão vigente dos termos e da política fica em `app_settings`.
 - **Exclusão de conta:**
-  - Ela pede a exclusão e tem **7 dias para desistir**. A cobrança recorrente é **cancelada no momento do pedido** (nada é cobrado na carência, e o acesso pago segue até o fim do período). Se ela desistir, assina de novo. *(Proposta técnica, confirmar: P10.)*
+  - Ela pede a exclusão e tem **7 dias para desistir**. A cobrança recorrente é **cancelada no momento do pedido** (nada é cobrado na carência, e o acesso pago segue até o fim do período). Se ela desistir, assina de novo. *(Confirmado em 27/11/2026, D-10.)*
   - Depois da carência, uma rotina agendada anonimiza os dados do gateway (nome, e-mail e CPF guardados no payload dos webhooks) e exclui a usuária do Auth.
   - Todos os dados pessoais são apagados em cascata.
   - Ficam guardados só os **registros fiscais** (assinaturas e pagamentos), anonimizados com `user_id = NULL`, por obrigação legal.
@@ -136,10 +136,17 @@ O dia só é concluído com as **três etapas**:
 | P5 | Volume de conteúdo gravado no lançamento (mínimo sugerido: 7 grátis + 3 semanas) | Conteúdo | acompanhar semanalmente |
 | P6 | Beta fechado com participantes do ROMPER (~15/12) | Produto | confirmar até 05/12 |
 | P7 | Teto diário de dias: sem teto, ela pode concluir vários dias por dia e cancelar depois. Monitorar e, se preciso, ativar `max_days_per_local_day` | Produto | após o beta |
-| P8 | Confirmar a interpretação da RN-04 (pergunta marcar a atividade?) | Produto | próxima resposta |
 | P9 | CNPJ e conta Asaas (produção + sandbox) e emissão de nota fiscal | Financeiro | antes da Sprint 3 |
-| P10 | Pedido de exclusão cancela a cobrança na hora (em vez de cancelar só ao fim da carência) | Produto | antes da Sprint 4 |
-| P11 | Dias `free` liberados só na ordem da jornada ou visíveis para todas a qualquer momento | Produto | antes do cadastro de conteúdo |
+
+---
+
+### Decisões resolvidas
+
+| # | Pergunta | Decisão | Data |
+|---|----------|---------|------|
+| D-08 (era P8) | Responder a pergunta marca a atividade como feita? | **Não.** Áudio, pergunta e atividade são etapas independentes (RN-04) | 27/11/2026 |
+| D-10 (era P10) | Quando cancelar a cobrança de quem pede exclusão? | **Na hora do pedido**; o acesso pago segue até o fim do período (RN-12) | 27/11/2026 |
+| D-11 (era P11) | Dias `free` abertos a qualquer momento? | **Não.** Seguem a ordem da jornada; "gratuito" só dispensa pagamento (RN-01) | 27/11/2026 |
 
 ---
 
@@ -151,14 +158,14 @@ App nativo e DRM de áudio · plano anual · exportação dos dados (portabilida
 
 ## 6. Critérios de aceite das regras (automatizados)
 
-`supabase/tests/scenarios.sql` cobre as regras acima com **56 cenários** contra as migrations reais, num PostgreSQL 16 local. Para rodar: `supabase/tests/run_local.sh` (falha se algum cenário der falso, der erro ou sumir da saída).
+`supabase/tests/scenarios.sql` cobre as regras acima com **57 cenários** contra as migrations reais, num PostgreSQL 16 local. Para rodar: `supabase/tests/run_local.sh` (falha se algum cenário der falso, der erro ou sumir da saída).
 
 | Testes | Regra |
 |--------|-------|
 | T01, T39–T40 | Criação automática de perfil e consentimento; exclusão com cascata e retenção fiscal (RN-12) |
 | T05–T08 | Avaliação → recomendação → trilha permitida (RN-07, RN-08) |
 | T09–T10, T24 | Conteúdo e áudios só para quem tem acesso ao dia (RN-10) |
-| T11–T14 | Etapas do dia, 80% do áudio, liberação imediata, aviso de ritmo, consistência (RN-04, RN-05) |
+| T11–T14 | Etapas do dia independentes (D-08), 80% do áudio, liberação imediata, aviso de ritmo, consistência (RN-04, RN-05) |
 | T15–T17 | 7 dias grátis e paywall (RN-01) |
 | T18–T21, T25 | O cliente não grava progresso, papel nem trilha atual direto |
 | T22–T23, T26–T27 | Diário e avaliação privados, inclusive para o admin (RN-12) |

@@ -2,7 +2,7 @@
 
 > **Etapa 2** · arquitetura, schema SQL + RLS e diagramas.
 > Produto: `PRD.md` · Regras de negócio: `SPECS.md` (referências **RN-xx**) · Convenções para quem programa: `CLAUDE.md`.
-> Schema: `supabase/migrations/` · Validação: `supabase/tests/run_local.sh` (**56 cenários** contra PostgreSQL 16).
+> Schema: `supabase/migrations/` · Validação: `supabase/tests/run_local.sh` (**57 cenários** contra PostgreSQL 16).
 
 ---
 
@@ -136,7 +136,7 @@ romper-app/
 │   │   └── purge-billing-payloads/
 │   └── tests/
 │       ├── supabase_stubs.sql       # auth/storage/roles mínimos para rodar sem Docker
-│       ├── scenarios.sql            # 56 cenários de regras + RLS
+│       ├── scenarios.sql            # 57 cenários de regras + RLS
 │       └── run_local.sh
 └── tests/e2e/                       # Playwright (fluxo Hoje, paywall, offline)
 ```
@@ -418,7 +418,7 @@ flowchart TD
   F -- não --> PW["Paywall"]
 ```
 
-- **"Item gratuito" dispensa pagamento, mas não a ordem da jornada.** Um dia `free` só abre quando ela chega nele, para não quebrar a progressão do método. Se a intenção for deixar os dias gratuitos visíveis para todas a qualquer momento, basta mudar o ramo C desta função.
+- **"Item gratuito" dispensa pagamento, mas não a ordem da jornada** (decisão D-11): um dia `free` só abre quando ela chega nele, para não quebrar a progressão do método.
 - `has_paid_access` vale em três casos:
   - assinatura `active` ou `past_due` até `current_period_end` + 3 dias;
   - assinatura `canceled` até `current_period_end`;
@@ -745,6 +745,6 @@ O passo é **seguro para repetir**: se o `deleteUser` falhar, a próxima execuç
 | D7 | Parâmetros em `app_settings` | O produto ajusta regras sem deploy |
 | D8 | Assinatura derivada dos pagamentos (`refresh_subscription`) | Eventos fora de ordem e reentregas não corrompem o estado (T43–T47) |
 | D9 | Processamento do webhook no banco, numa transação | Inserir o evento e aplicar o efeito é atômico; a lógica fica testável em SQL |
-| D10 | Pedido de exclusão cancela a cobrança na hora | Nenhuma cobrança durante a carência; se ela desistir, assina de novo |
+| D10 | Pedido de exclusão cancela a cobrança na hora (confirmado pelo produto, SPECS D-10) | Nenhuma cobrança durante a carência; se ela desistir, assina de novo |
 | D11 | `vite-plugin-pwa` com `injectManifest` | Push, Background Sync e chave de cache própria exigem um SW customizado |
 | D12 | Dados das RPCs persistidos pelo TanStack Query, não pelo SW | O Cache API não guarda `POST` |

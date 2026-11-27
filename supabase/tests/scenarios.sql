@@ -73,6 +73,8 @@ begin
   r := record_audio_progress(v_day, 144);
   raise notice 'T12 áudio a 80%% conclui a etapa: %', (r ->> 'audio_completed') = 'true';
   insert into journal_entries (kind, track_day_id, body) values ('reflection_answer', v_day, 'Minha resposta');
+  raise notice 'T12b responder a pergunta não marca a atividade (D-08): %',
+    (get_today() ->> 'question_answered') = 'true' and (get_today() ->> 'activity_done') = 'false';
   r := mark_activity_done(v_day);
   raise notice 'T13 conclui e libera o dia 2 na hora, com aviso de ritmo: %',
     (r ->> 'day_completed') = 'true' and (r ->> 'day_number') = '2' and (r ->> 'status') = 'available' and (r ->> 'pace_hint') = 'true';
