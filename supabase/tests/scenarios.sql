@@ -109,7 +109,7 @@ do $$
 begin
   insert into user_day_progress (user_id, track_day_id) values (auth.uid(), (select id from track_days limit 1));
   raise exception 'should not reach';
-exception when others then raise notice 'T18 cliente não grava progresso direto: %', sqlerrm like '%row-level security%';
+exception when others then raise notice 'T18 cliente não grava progresso direto (sem privilégio de INSERT): %', sqlerrm like 'permission denied%';
 end $$;
 
 do $$
@@ -296,8 +296,8 @@ begin
   raise exception 'should not reach';
 exception when others then raise notice 'T48 usuária não chama a RPC de webhook: %', sqlerrm like 'permission denied%';
 end $$;
-select 'T49a usuária vê a própria assinatura, não billing_events: ' ||
-  ((select count(*) from subscriptions) = 1 and (select count(*) from billing_events) = 0);
+select 'T49a usuária vê a própria assinatura e não tem privilégio em billing_events: ' ||
+  ((select count(*) from subscriptions) = 1 and not has_table_privilege('public.billing_events', 'select'));
 select 'T49b pedido de exclusão registrado: ' || (request_account_deletion() > now());
 
 reset role;
@@ -330,4 +330,34 @@ reset role;
 update billing_events set received_at = now() - interval '100 days' where provider_event_id = 'evt_4';
 set role service_role;
 select 'T53 payloads antigos são expurgados (minimização): ' || (purge_billing_payloads() = 1);
+reset role;
+
+-- =============================================================================
+-- Privilégios da API (Supabase atual não concede nada por padrão; ver 20261127020000)
+-- =============================================================================
+reset role;
+select 'T54 concessões mínimas: anon só lê planos; usuária não grava progresso nem lê webhooks: ' || (
+  not has_table_privilege('anon', 'public.journal_entries', 'select')
+  and not has_table_privilege('anon', 'public.profiles', 'select')
+  and has_table_privilege('anon', 'public.plans', 'select')
+  and has_table_privilege('authenticated', 'public.journal_entries', 'insert')
+  and not has_table_privilege('authenticated', 'public.user_day_progress', 'insert')
+  and not has_table_privilege('authenticated', 'public.subscriptions', 'update')
+  and not has_table_privilege('authenticated', 'public.billing_events', 'select')
+  and not has_table_privilege('authenticated', 'public.notification_log', 'select')
+  and has_table_privilege('service_role', 'public.billing_events', 'insert'));
+
+select 'T55 toda tabela de public tem RLS e é acessível à service_role: ' || (
+  select bool_and(c.relrowsecurity and has_table_privilege('service_role', c.oid, 'select'))
+  from pg_class c join pg_namespace n on n.oid = c.relnamespace
+  where n.nspname = 'public' and c.relkind = 'r');
+
+-- Consulta real como visitante (não só o privilégio): a política de plans não pode chamar
+-- funções que o anon não executa.
+reset role;
+insert into plans (code, name, interval, price_cents, is_active) values ('vitrine', 'Vitrine', 'monthly', 3990, true);
+set role anon;
+select set_config('request.jwt.claim.sub', '', false);
+select 'T56 visitante lê só os planos ativos (página de preços): ' ||
+  ((select count(*) from plans where code = 'vitrine') = 1 and (select count(*) from plans where not is_active) = 0);
 reset role;

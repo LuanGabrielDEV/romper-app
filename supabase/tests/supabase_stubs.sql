@@ -12,6 +12,9 @@ alter table storage.objects enable row level security;
 grant usage on schema storage to anon, authenticated, service_role;
 grant all on storage.objects to anon, authenticated, service_role;
 grant usage on schema public to anon, authenticated, service_role;
-alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
-alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
-alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
+-- Privilégios padrão do Supabase ATUAL para objetos criados pelo postgres (conferido no projeto
+-- real em 27/11/2026 via pg_default_acl): tabelas só com TRUNCATE/REFERENCES/TRIGGER para os
+-- papéis da API (sem SELECT/INSERT/UPDATE/DELETE), funções sem EXECUTE para PUBLIC.
+-- Por isso toda concessão precisa ser explícita nas migrations (20261127020000_api_grants.sql).
+alter default privileges in schema public grant truncate, references, trigger on tables to anon, authenticated, service_role;
+alter default privileges in schema public revoke execute on functions from public;

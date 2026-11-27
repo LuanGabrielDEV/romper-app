@@ -32,7 +32,8 @@ npm test               # Vitest (unit + componentes + vitest-axe)
 npm run test:e2e       # Playwright (Chromium já instalado no ambiente cloud; não rode "playwright install")
 npm run build && npm run preview   # testar PWA / Service Worker
 npm run db:test        # = PGHOST=/tmp PGPORT=5432 PGUSER=postgres ./supabase/tests/run_local.sh
-npm run db:types       # supabase gen types typescript --linked > src/domain/database.types.ts
+npm run db:push        # aplica migrations pendentes no Supabase (transação + histórico); --dry-run lista
+npm run db:types       # regenera src/domain/database.types.ts pela Management API
 deno test supabase/functions
 node scripts/generate-icons.mjs   # regera os ícones do PWA a partir dos tokens
 ```
@@ -74,6 +75,8 @@ node scripts/generate-icons.mjs   # regera os ícones do PWA a partir dos tokens
 - **Mermaid (sequência):** `;` quebra a mensagem. Use vírgula.
 - **RPC `VOLATILE`** (`get_today`) é `POST` e não entra no Cache API do Service Worker. Persista via TanStack Query.
 - `app_settings` é uma linha única (`id = true`). Sem ela, as regras retornam NULL.
+- **Supabase atual não concede privilégios de tabela** nem para `service_role`: toda tabela nova precisa de `GRANT` explícito + RLS (ver `docs/ops/supabase.md`). Política para `anon` nunca chama `private.*`.
+- Token do Supabase só como Network secret do ambiente `romper-app`; os scripts `db:push`/`db:types` funcionam sem variável.
 - **Status e eventos do Asaas** estão mapeados em `private.asaas_payment_status`. Valide no sandbox (S3-06) antes da produção.
 - **Tailwind v4:**
   - nenhum token pode ter o nome de uma variável do tema (`--text-*`, `--radius-*`, `--shadow-*`…), porque o tema gera `--x: var(--x)`. Por isso os tokens usam `--font-size-*`, `--corner-*`, `--elevation-*`, `--easing-*`;

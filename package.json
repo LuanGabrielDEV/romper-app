@@ -18,7 +18,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "db:test": "PGHOST=${PGHOST:-/tmp} PGPORT=${PGPORT:-5432} PGUSER=${PGUSER:-postgres} ./supabase/tests/run_local.sh",
-    "db:types": "supabase gen types typescript --linked > src/domain/database.types.ts"
+    "db:types": "./scripts/gen-types.sh",
+    "db:push": "./scripts/db-push.sh"
   },
   "dependencies": {
     "@fontsource-variable/figtree": "5.3.0",

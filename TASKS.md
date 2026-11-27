@@ -10,9 +10,9 @@
 | Campo | Valor |
 |---|---|
 | **Sprint** | S1 · Base (27/11 → 03/12) |
-| **Próxima tarefa** | **S1-05** Projetos Supabase e migrations aplicadas (projeto `sxktmakrfooipiccdadi`) |
-| **Concluído** | Etapas 1–4 de planejamento · migrations + 57 cenários SQL · tokens + Tailwind v4 · **S1-01**, **S1-02** (CI verde no GitHub), **S1-03**, **S1-04** (27/11) |
-| **Bloqueios ativos** | **S1-05:** token do Supabase como *Network secret* de `api.supabase.com` no ambiente `romper-app` (Edit → Network secrets) + nova sessão · P6 (confirmar beta) até 05/12 |
+| **Próxima tarefa** | **S1-06** `seed.sql` e áudios fictícios |
+| **Concluído** | Etapas 1–4 de planejamento · migrations + 57 cenários SQL · tokens + Tailwind v4 · **S1-01**, **S1-02** (CI verde no GitHub), **S1-03**, **S1-04**, **S1-05** (5 migrations no Supabase, 60 cenários) · tipos do banco gerados (parte da S1-07) (27/11) |
+| **Bloqueios ativos** | Token do Supabase: revogar o colado no chat e salvar um novo como *Network secret* (`docs/ops/supabase.md`) · Região do projeto de produção (`sa-east-1` recomendada) · P6 (confirmar beta) até 05/12 |
 | **Decisões recentes** | D-08, D-10, D-11 (SPECS §4) |
 
 ---
@@ -85,7 +85,7 @@ Legenda: **Arquivos** · **Fazer** · **Aceite** (verificável) · **Depende de*
   - recarregar offline exibe o shell.
 - **Depende de:** S1-03
 
-#### [ ] S1-05 · Projetos Supabase e migrations aplicadas
+#### [x] S1-05 · Projetos Supabase e migrations aplicadas
 - **Arquivos:** `supabase/config.toml`, `.env.example`, `docs/ops/supabase.md`
 - **Fazer:**
   - `supabase init` + `link` com o projeto **dev** (e **prod** criado, sem dados);
