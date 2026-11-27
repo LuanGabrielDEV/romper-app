@@ -34,6 +34,7 @@ npm run build && npm run preview   # testar PWA / Service Worker
 npm run db:test        # = PGHOST=/tmp PGPORT=5432 PGUSER=postgres ./supabase/tests/run_local.sh
 npm run db:types       # supabase gen types typescript --linked > src/domain/database.types.ts
 deno test supabase/functions
+node scripts/generate-icons.mjs   # regera os ícones do PWA a partir dos tokens
 ```
 `db:test` exige Postgres 16 com as roles `anon`, `authenticated` e `service_role` (bypassrls).
 
@@ -90,4 +91,6 @@ deno test supabase/functions
 - Testes do Playwright têm `tsconfig.e2e.json` próprio (Node + DOM), porque `page.evaluate` roda no navegador.
 - Regra `react-hooks` (React Compiler): nada de mutar variável dentro do render; extraia para uma função pura.
 - `/dev/ui` (galeria) só existe em `npm run dev`; em produção o código some do build.
+- **Service Worker:** tsconfig próprio (`tsconfig.sw.json`, lib WebWorker). Precache só `js, css, html, woff2` + ícones do manifest (sem `.woff`, `.map`, `latin-ext`); conferir a lista em `dist/service-worker.js` (formato `"url":"…"`).
+- `npm audit`: 4 vulnerabilidades **moderadas** em `glob`/`minimatch` via `workbox-build`, que só roda no build. Aceitas até o workbox atualizar (o critério da S5-05 é nenhuma alta ou crítica).
 - No `tsconfig.app.json`, `noPropertyAccessFromIndexSignature` exige `obj['chave']`; nos configs de Node (`tsconfig.node.json`) vale a notação com ponto. O lint segue o tsconfig de cada arquivo.

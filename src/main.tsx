@@ -7,6 +7,7 @@ import './styles/tailwind.css';
 import { StrictMode, Suspense, lazy } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './app/App';
+import { UpdatePrompt } from './app/UpdatePrompt';
 
 // Galeria de design só existe em desenvolvimento: em produção o import.meta.env.DEV é
 // false e o Vite remove este código (o chunk da galeria não entra no build).
@@ -28,5 +29,6 @@ createRoot(rootElement).render(
     ) : (
       <App />
     )}
+    <UpdatePrompt />
   </StrictMode>,
 );

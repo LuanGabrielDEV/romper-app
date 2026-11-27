@@ -10,8 +10,8 @@
 | Campo | Valor |
 |---|---|
 | **Sprint** | S1 · Base (27/11 → 03/12) |
-| **Próxima tarefa** | **S1-04** PWA com `injectManifest` |
-| **Concluído** | Etapas 1–4 de planejamento · migrations + 57 cenários SQL · tokens + Tailwind v4 · **S1-01**, **S1-02** (CI verde no GitHub), **S1-03** (27/11) |
+| **Próxima tarefa** | **S1-05** Projetos Supabase e migrations aplicadas (projeto `sxktmakrfooipiccdadi`) |
+| **Concluído** | Etapas 1–4 de planejamento · migrations + 57 cenários SQL · tokens + Tailwind v4 · **S1-01**, **S1-02** (CI verde no GitHub), **S1-03**, **S1-04** (27/11) |
 | **Bloqueios ativos** | P6 (confirmar beta) até 05/12 · S1-05 precisa do ref do projeto Supabase + token de acesso (formulário seguro) |
 | **Decisões recentes** | D-08, D-10, D-11 (SPECS §4) |
 
@@ -72,7 +72,7 @@ Legenda: **Arquivos** · **Fazer** · **Aceite** (verificável) · **Depende de*
   - a galeria não entra no build de produção.
 - **Depende de:** S1-01
 
-#### [ ] S1-04 · PWA com `injectManifest`
+#### [x] S1-04 · PWA com `injectManifest`
 - **Arquivos:** `vite.config.ts`, `src/sw/service-worker.ts`, `public/icons/*`, `public/manifest` (via plugin)
 - **Fazer:**
   - `vite-plugin-pwa` com `strategies: 'injectManifest'`;
