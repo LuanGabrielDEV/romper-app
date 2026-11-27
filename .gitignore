@@ -1,0 +1,24 @@
+# dependências e builds
+node_modules
+dist
+dev-dist
+*.tsbuildinfo
+.vite
+
+# testes
+coverage
+playwright-report
+test-results
+
+# ambiente (segredos nunca no repositório)
+.env
+.env.*
+!.env.example
+*.local
+
+# supabase cli
+supabase/.temp
+supabase/.branches
+
+# sistema
+.DS_Store

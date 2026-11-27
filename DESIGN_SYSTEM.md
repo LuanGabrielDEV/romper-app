@@ -95,7 +95,7 @@ import '@fontsource-variable/figtree';
 import './styles/tailwind.css';
 ```
 
-**Manifest do PWA:** `background_color: #FBF8F3` e `theme_color: #FBF8F3` (barra de status creme, como o site). Ícone: monograma "R" do logo em terracota sobre creme (arte final com a marca).
+**Manifest do PWA:** `background_color: #F6F1EA` e `theme_color: #F6F1EA` (= `--surface-canvas` da Revisão 1; barra de status no mesmo tom do fundo). Ícone: monograma "R" do logo em terracota sobre creme (arte final com a marca).
 
 ### 2.2 Cor (60 · 30 · 10)
 

@@ -13,7 +13,7 @@ Pronto para vendas em **31/12/2026**. Produto, docs, microcopy e commits em **pt
 3. Regra, contrato ou padrão visual mudou? Atualize o documento dono no mesmo PR.
 
 ## Stack
-React 18 + Vite + TypeScript estrito + Tailwind v4 (`@theme inline`, sem `tailwind.config.ts`) + vite-plugin-pwa (`injectManifest`) + TanStack Query (persistido em IndexedDB) · Supabase (Postgres + RLS, Auth, Storage, Edge Functions em Deno) · Asaas (Pix Automático + cartão).
+React 19 + Vite 8 + TypeScript 6 estrito + Tailwind v4 (`@theme inline`, sem `tailwind.config.ts`) + vite-plugin-pwa (`injectManifest`) + TanStack Query (persistido em IndexedDB) · Supabase (Postgres + RLS, Auth, Storage, Edge Functions em Deno) · Asaas (Pix Automático + cartão).
 
 ## Mapa do repositório
 - `supabase/migrations/`: schema. **Nunca edite uma migration já aplicada**: crie outra (só aditiva).
@@ -81,3 +81,9 @@ deno test supabase/functions
 - `tone-*` e `bg-aurora` **redefinem tokens de texto por escopo** (ex.: `text-ink` vira creme em `tone-olive`, `text-muted` sobe para o tom de leitura em `tone-clay`). Não force cor dentro deles e nunca use creme com transparência sobre cor.
 - O envio de e-mail padrão do Supabase só entrega para a equipe. O beta exige SMTP próprio (P3, até 12/12).
 - O `publish_at` do admin é sempre digitado em horário de Brasília. Converta e teste (22/12 04h BRT = 07h UTC).
+- **Versões fixadas de propósito** (`--save-exact`):
+  - TypeScript **6.0.x**, não 7: o `typescript-eslint` só aceita < 6.1;
+  - ESLint **9**, não 10: o `eslint-plugin-jsx-a11y` não suporta o 10;
+  - `@playwright/test` **1.63.0**: a mesma versão do Chromium pré-instalado.
+  - Antes de subir qualquer um deles, confira as peer dependencies.
+- No `tsconfig.app.json`, `noPropertyAccessFromIndexSignature` exige `obj['chave']`; nos configs de Node (`tsconfig.node.json`) vale a notação com ponto. O lint segue o tsconfig de cada arquivo.

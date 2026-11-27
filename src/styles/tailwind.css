@@ -14,8 +14,8 @@
    existam as utilidades da marca (ex.: `bg-red-500` não existe e não compila).
    ============================================================================= */
 
-@import "tailwindcss";
-@import "./design-tokens.css";
+@import 'tailwindcss';
+@import './design-tokens.css';
 
 @theme inline {
   /* ---------------------------------------------------------------------------
@@ -25,126 +25,126 @@
   --color-*: initial;
 
   /* Superfícies → bg-* */
-  --color-canvas:  var(--surface-canvas);
-  --color-sunken:  var(--surface-sunken);
-  --color-raised:  var(--surface-raised);
-  --color-tile:    var(--surface-accent);
+  --color-canvas: var(--surface-canvas);
+  --color-sunken: var(--surface-sunken);
+  --color-raised: var(--surface-raised);
+  --color-tile: var(--surface-accent);
   --color-inverse: var(--surface-inverse);
-  --color-brand:   var(--surface-brand);
+  --color-brand: var(--surface-brand);
   --color-overlay: var(--surface-overlay);
-  --color-glass:   var(--surface-glass);
-  --color-sand:    var(--surface-sand);
-  --color-clay:    var(--surface-clay);
-  --color-terra:   var(--surface-terra);
-  --color-olive:   var(--surface-olive);
+  --color-glass: var(--surface-glass);
+  --color-sand: var(--surface-sand);
+  --color-clay: var(--surface-clay);
+  --color-terra: var(--surface-terra);
+  --color-olive: var(--surface-olive);
 
   /* Texto → text-* */
-  --color-ink:               var(--text-primary);
-  --color-body:              var(--text-body);
-  --color-muted:             var(--text-muted);
-  --color-disabled:          var(--text-disabled);
-  --color-highlight:         var(--text-accent);
-  --color-kicker:            var(--text-kicker);
-  --color-calm:              var(--text-calm);
-  --color-on-brand:          var(--text-on-brand);
-  --color-on-inverse:        var(--text-on-inverse);
+  --color-ink: var(--text-primary);
+  --color-body: var(--text-body);
+  --color-muted: var(--text-muted);
+  --color-disabled: var(--text-disabled);
+  --color-highlight: var(--text-accent);
+  --color-kicker: var(--text-kicker);
+  --color-calm: var(--text-calm);
+  --color-on-brand: var(--text-on-brand);
+  --color-on-inverse: var(--text-on-inverse);
   --color-on-inverse-accent: var(--text-on-inverse-accent);
-  --color-on-tone:           var(--text-on-tone);
-  --color-eyebrow:           var(--text-eyebrow);
-  --color-link:              var(--text-link);
-  --color-link-hover:        var(--text-link-hover);
+  --color-on-tone: var(--text-on-tone);
+  --color-eyebrow: var(--text-eyebrow);
+  --color-link: var(--text-link);
+  --color-link-hover: var(--text-link-hover);
 
   /* Bordas → border-*, divide-*, outline-*, ring-* */
   --color-hairline: var(--border-hairline);
-  --color-frame:    var(--border-frame);
-  --color-control:  var(--border-control);
-  --color-strong:   var(--border-strong);
-  --color-focus:    var(--focus-ring-color);
+  --color-frame: var(--border-frame);
+  --color-control: var(--border-control);
+  --color-strong: var(--border-strong);
+  --color-focus: var(--focus-ring-color);
 
   /* Ações */
-  --color-action:         var(--action-primary-bg);
-  --color-action-hover:   var(--action-primary-bg-hover);
+  --color-action: var(--action-primary-bg);
+  --color-action-hover: var(--action-primary-bg-hover);
   --color-action-pressed: var(--action-primary-bg-pressed);
-  --color-on-action:      var(--action-primary-fg);
+  --color-on-action: var(--action-primary-fg);
   --color-secondary-hover: var(--action-secondary-bg-hover);
-  --color-danger:         var(--action-danger-bg);
-  --color-on-danger:      var(--action-danger-fg);
+  --color-danger: var(--action-danger-bg);
+  --color-on-danger: var(--action-danger-fg);
 
   /* Progresso e gráficos */
-  --color-progress:       var(--progress-fill);
+  --color-progress: var(--progress-fill);
   --color-progress-track: var(--progress-track);
-  --color-bar:            var(--chart-bar);
-  --color-bar-current:    var(--chart-bar-current);
+  --color-bar: var(--chart-bar);
+  --color-bar-current: var(--chart-bar-current);
 
   /* Estados da jornada: <estado> = texto/ícone/sólido · <estado>-soft = fundo */
-  --color-done:          var(--state-done-fg);
-  --color-done-soft:     var(--state-done-bg);
-  --color-today:         var(--state-current-fg);     /* dia atual */
-  --color-today-solid:   var(--state-current-solid);
-  --color-today-soft:    var(--state-current-bg);
-  --color-locked:        var(--state-locked-fg);
-  --color-locked-soft:   var(--state-locked-bg);
-  --color-locked-line:   var(--state-locked-line);
-  --color-waiting:       var(--state-waiting-fg);
-  --color-waiting-soft:  var(--state-waiting-bg);
-  --color-info:          var(--state-info-fg);
-  --color-info-soft:     var(--state-info-bg);
-  --color-warning:       var(--state-warning-fg);
-  --color-warning-soft:  var(--state-warning-bg);
-  --color-success:       var(--state-success-fg);
-  --color-success-soft:  var(--state-success-bg);
-  --color-error:         var(--state-danger-fg);
-  --color-error-soft:    var(--state-danger-bg);
+  --color-done: var(--state-done-fg);
+  --color-done-soft: var(--state-done-bg);
+  --color-today: var(--state-current-fg); /* dia atual */
+  --color-today-solid: var(--state-current-solid);
+  --color-today-soft: var(--state-current-bg);
+  --color-locked: var(--state-locked-fg);
+  --color-locked-soft: var(--state-locked-bg);
+  --color-locked-line: var(--state-locked-line);
+  --color-waiting: var(--state-waiting-fg);
+  --color-waiting-soft: var(--state-waiting-bg);
+  --color-info: var(--state-info-fg);
+  --color-info-soft: var(--state-info-bg);
+  --color-warning: var(--state-warning-fg);
+  --color-warning-soft: var(--state-warning-bg);
+  --color-success: var(--state-success-fg);
+  --color-success-soft: var(--state-success-bg);
+  --color-error: var(--state-danger-fg);
+  --color-error-soft: var(--state-danger-bg);
 
   /* ---------------------------------------------------------------------------
      Tipografia
      --------------------------------------------------------------------------- */
   --font-*: initial;
-  --font-display: var(--font-serif);   /* font-display: títulos, pergunta do dia */
-  --font-body:    var(--font-sans);    /* font-body: leitura e UI (padrão do html) */
+  --font-display: var(--font-serif); /* font-display: títulos, pergunta do dia */
+  --font-body: var(--font-sans); /* font-body: leitura e UI (padrão do html) */
 
   --font-weight-regular: var(--weight-regular);
-  --font-weight-medium:  var(--weight-medium);
-  --font-weight-bold:    var(--weight-bold);
+  --font-weight-medium: var(--weight-medium);
+  --font-weight-bold: var(--weight-bold);
 
   /* Tamanho + altura de linha padrão de cada degrau (text-md já traz leading 1.7) */
   --text-*: initial;
   --text-eyebrow: var(--font-size-eyebrow);
   --text-eyebrow--line-height: var(--line-height-normal);
   --text-eyebrow--letter-spacing: var(--letter-spacing-caps);
-  --text-xs:   var(--font-size-xs);
+  --text-xs: var(--font-size-xs);
   --text-xs--line-height: var(--line-height-normal);
-  --text-sm:   var(--font-size-sm);
+  --text-sm: var(--font-size-sm);
   --text-sm--line-height: var(--line-height-normal);
   --text-base: var(--font-size-base);
   --text-base--line-height: var(--line-height-normal);
-  --text-md:   var(--font-size-md);
+  --text-md: var(--font-size-md);
   --text-md--line-height: var(--line-height-relaxed);
-  --text-lg:   var(--font-size-lg);
+  --text-lg: var(--font-size-lg);
   --text-lg--line-height: var(--line-height-snug);
-  --text-xl:   var(--font-size-xl);
+  --text-xl: var(--font-size-xl);
   --text-xl--line-height: var(--line-height-snug);
-  --text-2xl:  var(--font-size-2xl);
+  --text-2xl: var(--font-size-2xl);
   --text-2xl--line-height: var(--line-height-tight);
   --text-2xl--letter-spacing: var(--letter-spacing-display);
-  --text-3xl:  var(--font-size-3xl);
+  --text-3xl: var(--font-size-3xl);
   --text-3xl--line-height: var(--line-height-tight);
   --text-3xl--letter-spacing: var(--letter-spacing-display);
-  --text-4xl:  var(--font-size-4xl);
+  --text-4xl: var(--font-size-4xl);
   --text-4xl--line-height: var(--line-height-tight);
   --text-4xl--letter-spacing: var(--letter-spacing-display);
 
   --leading-*: initial;
-  --leading-tight:   var(--line-height-tight);
-  --leading-snug:    var(--line-height-snug);
-  --leading-normal:  var(--line-height-normal);
+  --leading-tight: var(--line-height-tight);
+  --leading-snug: var(--line-height-snug);
+  --leading-normal: var(--line-height-normal);
   --leading-relaxed: var(--line-height-relaxed);
 
   --tracking-*: initial;
   --tracking-display: var(--letter-spacing-display);
-  --tracking-normal:  var(--letter-spacing-normal);
-  --tracking-kicker:  var(--letter-spacing-kicker);
-  --tracking-caps:    var(--letter-spacing-caps);
+  --tracking-normal: var(--letter-spacing-normal);
+  --tracking-kicker: var(--letter-spacing-kicker);
+  --tracking-caps: var(--letter-spacing-caps);
 
   /* ---------------------------------------------------------------------------
      Espaço, layout, forma, profundidade, movimento
@@ -153,34 +153,40 @@
   --spacing: var(--space-1);
 
   --container-*: initial;
-  --container-app:     var(--layout-max);        /* max-w-app */
-  --container-admin:   var(--layout-max-admin);  /* max-w-admin */
-  --container-reading: var(--measure-reading);   /* max-w-reading */
+  --container-app: var(--layout-max); /* max-w-app */
+  --container-admin: var(--layout-max-admin); /* max-w-admin */
+  --container-reading: var(--measure-reading); /* max-w-reading */
 
   --radius-*: initial;
-  --radius-sm:   var(--corner-sm);
-  --radius-md:   var(--corner-md);
-  --radius-lg:   var(--corner-lg);
-  --radius-xl:   var(--corner-xl);
+  --radius-sm: var(--corner-sm);
+  --radius-md: var(--corner-md);
+  --radius-lg: var(--corner-lg);
+  --radius-xl: var(--corner-xl);
   --radius-pill: var(--corner-pill);
-  --radius-arch: var(--corner-arch);   /* rounded-arch */
+  --radius-arch: var(--corner-arch); /* rounded-arch */
 
   --shadow-*: initial;
-  --shadow-raised:  var(--elevation-raised);
+  --shadow-raised: var(--elevation-raised);
   --shadow-overlay: var(--elevation-overlay);
-  --shadow-modal:   var(--elevation-modal);
+  --shadow-modal: var(--elevation-modal);
 
   --ease-*: initial;
-  --ease-out:    var(--easing-out);
+  --ease-out: var(--easing-out);
   --ease-in-out: var(--easing-in-out);
   --ease-gentle: var(--easing-gentle);
 
   --animate-*: initial;
-  --animate-rise: rise var(--duration-slow) var(--easing-out) both;   /* animate-rise: entrada de blocos */
+  --animate-rise: rise var(--duration-slow) var(--easing-out) both; /* animate-rise: entrada de blocos */
 
   @keyframes rise {
-    from { opacity: 0; transform: translateY(0.5rem); }
-    to   { opacity: 1; transform: translateY(0); }
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 }
 
@@ -234,15 +240,25 @@
 }
 
 /* Duração de transição pelos tokens: duration-fast / duration-base / duration-slow */
-@utility duration-instant { transition-duration: var(--duration-instant); }
-@utility duration-fast    { transition-duration: var(--duration-fast); }
-@utility duration-base    { transition-duration: var(--duration-base); }
-@utility duration-slow    { transition-duration: var(--duration-slow); }
+@utility duration-instant {
+  transition-duration: var(--duration-instant);
+}
+@utility duration-fast {
+  transition-duration: var(--duration-fast);
+}
+@utility duration-base {
+  transition-duration: var(--duration-base);
+}
+@utility duration-slow {
+  transition-duration: var(--duration-slow);
+}
 
 /* Feedback de pressionar (respeita reduced-motion via --press-scale) */
 @utility pressable {
   transition: transform var(--duration-instant) var(--easing-out);
-  &:active { transform: scale(var(--press-scale)); }
+  &:active {
+    transform: scale(var(--press-scale));
+  }
 }
 
 /* Rótulo em caixa-alta (padrão do app): <p class="eyebrow">Áudio do dia · 3 min</p> */
@@ -307,9 +323,16 @@
 
 /* Anéis concêntricos do player imersivo (decorativos, aria-hidden) */
 @utility rings {
-  background-image: radial-gradient(circle, transparent 0 34%, var(--c-player-rings) 34% 46%,
-    transparent 46% 50%, var(--c-player-rings) 50% 62%, transparent 62% 66%,
-    var(--c-player-rings) 66% 78%, transparent 78%);
+  background-image: radial-gradient(
+    circle,
+    transparent 0 34%,
+    var(--c-player-rings) 34% 46%,
+    transparent 46% 50%,
+    var(--c-player-rings) 50% 62%,
+    transparent 62% 66%,
+    var(--c-player-rings) 66% 78%,
+    transparent 78%
+  );
   border-radius: var(--corner-pill);
 }
 
@@ -333,14 +356,26 @@
    Base de elementos
    ----------------------------------------------------------------------------- */
 @layer base {
-  h1, h2, h3 {
+  h1,
+  h2,
+  h3 {
     font-family: var(--font-serif);
     font-weight: var(--weight-regular);
     color: var(--text-primary);
     letter-spacing: var(--letter-spacing-display);
     text-wrap: balance;
   }
-  p { text-wrap: pretty; }
-  button, [role="button"] { cursor: pointer; }
-  input, textarea, select { font: inherit; color: inherit; }
+  p {
+    text-wrap: pretty;
+  }
+  button,
+  [role='button'] {
+    cursor: pointer;
+  }
+  input,
+  textarea,
+  select {
+    font: inherit;
+    color: inherit;
+  }
 }

@@ -10,9 +10,9 @@
 | Campo | Valor |
 |---|---|
 | **Sprint** | S1 · Base (27/11 → 03/12) |
-| **Próxima tarefa** | **S1-01** Scaffold Vite + React + TypeScript estrito |
-| **Concluído** | Etapas 1–4 de planejamento · migrations + 57 cenários SQL · tokens + Tailwind v4 |
-| **Bloqueios ativos** | E-1 (projetos Supabase) até 30/11 · P6 (confirmar beta) até 05/12 |
+| **Próxima tarefa** | **S1-02** CI no GitHub Actions |
+| **Concluído** | Etapas 1–4 de planejamento · migrations + 57 cenários SQL · tokens + Tailwind v4 · **S1-01** (27/11) |
+| **Bloqueios ativos** | P6 (confirmar beta) até 05/12 · S1-05 precisa do ref do projeto Supabase + token de acesso (formulário seguro) |
 | **Decisões recentes** | D-08, D-10, D-11 (SPECS §4) |
 
 ---
@@ -43,7 +43,7 @@ Legenda: **Arquivos** · **Fazer** · **Aceite** (verificável) · **Depende de*
 
 **Meta:** app instalável com tokens aplicados, login com consentimento LGPD e tela "Hoje" funcionando ponta a ponta com conteúdo fictício.
 
-#### [ ] S1-01 · Scaffold Vite + React + TypeScript estrito
+#### [x] S1-01 · Scaffold Vite + React + TypeScript estrito
 - **Arquivos:** `package.json`, `vite.config.ts`, `tsconfig*.json`, `index.html`, `src/main.tsx`, `src/app/App.tsx`, `eslint.config.js`, `.prettierrc`, `.gitignore`, `.nvmrc`
 - **Fazer:**
   - Vite + React 18 + TS com `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`;
@@ -662,7 +662,7 @@ Legenda: **Arquivos** · **Fazer** · **Aceite** (verificável) · **Depende de*
 
 | # | Pendência (SPECS §4) | Bloqueia | **Precisa estar resolvida até** |
 |---|---|---|---|
-| **E-1** | Projetos Supabase dev e prod criados; plano com backups | S1-05 | **30/11** |
+| ~~**E-1**~~ | ~~Projetos Supabase dev e prod criados~~ **Resolvida em 27/11** (confirmar se há 2 projetos, dev e prod, e o plano com backups) | S1-05 | ✓ |
 | **E-2** | Hospedagem (Vercel) e domínio do app | S1-14, B-01 | **02/12** (domínio final até 12/12) |
 | **P6** | Confirmar o beta fechado (~20 participantes, data 15/12) | B-03 | **05/12** |
 | **P2** | Total definitivo de dias por trilha | S2-10, S5-03 | **08/12** (21 assumido até lá) |
