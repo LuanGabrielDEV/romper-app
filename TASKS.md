@@ -10,11 +10,12 @@
 | Campo | Valor |
 |---|---|
 | **Sprint** | S1 · Base (27/11 → 03/12) |
-| **Próxima tarefa** | **S1-07** cliente Supabase + env (tipos já gerados) · pendente da S1-06: `npm run db:seed` no Supabase |
-| **Concluído** | Etapas 1–4 de planejamento · migrations + 57 cenários SQL · tokens + Tailwind v4 · **S1-01**, **S1-02** (CI verde no GitHub), **S1-03**, **S1-04**, **S1-05** (5 migrations no Supabase, 60 cenários) · tipos do banco gerados (parte da S1-07) (27/11) |
-| **Bloqueios ativos** | Token do Supabase: revogar o colado no chat e salvar um novo como *Network secret* (`docs/ops/supabase.md`) · Região do projeto de produção (`sa-east-1` recomendada) · P6 (confirmar beta) até 05/12 |
-| **Decisões recentes** | D-08, D-10, D-11 (SPECS §4) |
-
+| **Concluído** | Planejamento (Etapas 1–4 + Revisão 1 do design) · **S1-01** scaffold · **S1-02** CI · **S1-03** Tailwind/fontes/tokens · **S1-04** PWA · **S1-05** schema no Supabase (5 migrations, 60 cenários SQL) · tipos do banco gerados (parte da S1-07) |
+| **Em andamento** | **S1-06** seed: verificado localmente (S01–S09); falta `npm run db:seed` no Supabase |
+| **Próxima tarefa** | **S1-07** cliente Supabase + env (Zod) → depois S1-08 a S1-14 |
+| **Bloqueios ativos** | Token do Supabase: revogar o colado no chat e salvar um novo como *Network secret* de `api.supabase.com` no ambiente `romper-app` (`docs/ops/supabase.md`) · Região do projeto de produção (`sa-east-1` recomendada) · P6 (confirmar beta) até 05/12 |
+| **Decisões recentes** | D-08, D-10, D-11 (SPECS §4) · React 19 / TS 6 / ESLint 9 / Tailwind 4.3.5 (CLAUDE.md) |
+| **Última sessão** | 27/11/2026 · encerrada a pedido; tudo commitado na branch `claude/romper-por-dentro-setup-2c2kat` |
 ---
 
 ## 1. Como executar cada tarefa (loop GSD)
