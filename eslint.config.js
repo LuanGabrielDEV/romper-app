@@ -54,6 +54,13 @@ export default defineConfig([
     },
   },
 
+  // Scripts de linha de comando (seed, ícones): Node, saída no terminal é o objetivo
+  {
+    files: ['scripts/**/*.{ts,js,mjs}'],
+    languageOptions: { globals: globals.node },
+    rules: { 'no-console': 'off' },
+  },
+
   // Testes e configs de ferramenta rodam em Node
   {
     files: ['**/*.test.{ts,tsx}', 'tests/**/*.ts', '*.config.ts', 'src/test/**/*.ts'],

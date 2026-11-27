@@ -10,7 +10,7 @@
 | Campo | Valor |
 |---|---|
 | **Sprint** | S1 · Base (27/11 → 03/12) |
-| **Próxima tarefa** | **S1-06** `seed.sql` e áudios fictícios |
+| **Próxima tarefa** | **S1-07** cliente Supabase + env (tipos já gerados) · pendente da S1-06: `npm run db:seed` no Supabase |
 | **Concluído** | Etapas 1–4 de planejamento · migrations + 57 cenários SQL · tokens + Tailwind v4 · **S1-01**, **S1-02** (CI verde no GitHub), **S1-03**, **S1-04**, **S1-05** (5 migrations no Supabase, 60 cenários) · tipos do banco gerados (parte da S1-07) (27/11) |
 | **Bloqueios ativos** | Token do Supabase: revogar o colado no chat e salvar um novo como *Network secret* (`docs/ops/supabase.md`) · Região do projeto de produção (`sa-east-1` recomendada) · P6 (confirmar beta) até 05/12 |
 | **Decisões recentes** | D-08, D-10, D-11 (SPECS §4) |
@@ -98,7 +98,7 @@ Legenda: **Arquivos** · **Fazer** · **Aceite** (verificável) · **Depende de*
   - `npm run db:test` verde.
 - **Depende de:** S1-01 · **Externo:** E-1
 
-#### [ ] S1-06 · `seed.sql` e áudios fictícios
+#### [~] S1-06 · `seed.sql` e áudios fictícios (local verificado; falta rodar `npm run db:seed` no Supabase, que depende do token como Network secret)
 - **Arquivos:** `supabase/seed.sql`, `scripts/seed-audio.ts`, `supabase/seed-assets/*.mp3`
 - **Fazer:**
   - 4 trilhas publicadas;

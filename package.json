@@ -19,7 +19,8 @@
     "test:e2e": "playwright test",
     "db:test": "PGHOST=${PGHOST:-/tmp} PGPORT=${PGPORT:-5432} PGUSER=${PGUSER:-postgres} ./supabase/tests/run_local.sh",
     "db:types": "./scripts/gen-types.sh",
-    "db:push": "./scripts/db-push.sh"
+    "db:push": "./scripts/db-push.sh",
+    "db:seed": "node scripts/seed-dev.ts"
   },
   "dependencies": {
     "@fontsource-variable/figtree": "5.3.0",

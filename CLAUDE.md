@@ -34,6 +34,7 @@ npm run build && npm run preview   # testar PWA / Service Worker
 npm run db:test        # = PGHOST=/tmp PGPORT=5432 PGUSER=postgres ./supabase/tests/run_local.sh
 npm run db:push        # aplica migrations pendentes no Supabase (transação + histórico); --dry-run lista
 npm run db:types       # regenera src/domain/database.types.ts pela Management API
+SEED_TEST_PASSWORD='…' npm run db:seed   # semeia SÓ o projeto de desenvolvimento (conteúdo, áudios, usuárias de teste)
 deno test supabase/functions
 node scripts/generate-icons.mjs   # regera os ícones do PWA a partir dos tokens
 ```

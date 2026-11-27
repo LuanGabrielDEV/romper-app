@@ -27,6 +27,19 @@ npm run db:types              # 4) regenera src/domain/database.types.ts
 - O histórico fica em `supabase_migrations.schema_migrations`, o mesmo do Supabase CLI. Se um dia usarmos `supabase db push`, ele reconhece o que já foi aplicado.
 - **Nunca edite uma migration aplicada**: crie outra (ex.: `20261127040000_fix_plans_anon_policy.sql`).
 
+## Seed de desenvolvimento (S1-06)
+
+```bash
+node scripts/seed-dev.ts --dry-run                    # valida arquivos e alvo, não envia nada
+SEED_TEST_PASSWORD='…' npm run db:seed                # aplica seed.sql, envia áudios, cria usuárias
+```
+
+- `supabase/seed.sql`: 13 dias (Reconhecer 1–10 com dias 1–2 gratuitos e dia 10 agendado; Romper 1–3), 12 perguntas da avaliação (3 por etapa, 1 invertida por etapa), convite `DEV-2026` (30 dias). Idempotente.
+- Áudios: `supabase/seed-assets/audio-ficticio-0{1,2,3}.mp3` (tons de 20, 30 e 40 s gerados com ffmpeg), enviados como `audios/seed/<trilha>-dia-NN.mp3`.
+- Usuárias de teste: `ana@teste.local` e `admin@teste.local` (papel admin). A senha vem de `SEED_TEST_PASSWORD`, nunca do repositório.
+- Travas: o script só roda em refs da lista `DEV_PROJECT_REFS`; o `seed.sql` se recusa a rodar se houver pagamentos ou assinaturas ativas.
+- Verificação local: `npm run db:test` roda o seed 2× num banco limpo e confere S01–S09 (inclusive a jornada com os dados semeados).
+
 ## Privilégios: diferença do Supabase atual (27/11/2026)
 
 Tabelas criadas pelo `postgres` **não** recebem `SELECT/INSERT/UPDATE/DELETE` para `anon`, `authenticated` e **nem para `service_role`**. Sem concessão explícita, o app inteiro falha com `permission denied` mesmo com a RLS correta.
