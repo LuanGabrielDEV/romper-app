@@ -1,55 +1,83 @@
 # CLAUDE.md — Romper por Dentro
 
-PWA de evolução pessoal (Método ROMPER: Reconhecer → Romper → Mudar a Relação → Partir para a Ação).
-Meta: pronto para vendas em **31/12/2026**. Idioma do produto, da documentação e dos commits: **pt-BR**.
+PWA de evolução pessoal para mulheres (Método ROMPER: Reconhecer → Romper → Mudar a Relação → Partir para a Ação).
+Pronto para vendas em **31/12/2026**. Produto, docs, microcopy e commits em **pt-BR**.
 
-## Documentos (ler antes de mudar regra ou schema)
-- `PRD.md`: por que e para quem; épicos E1–E8; métricas; marcos.
-- `SPECS.md`: **regras de negócio RN-01…RN-12** e pendências P-xx. É a fonte de verdade das regras.
-- `ARCHITECTURE.md`: camadas, pastas, DER, fluxos, RLS, contrato das RPCs, offline, exclusão de conta.
-- `DESIGN_SYSTEM.md`: linguagem visual (base: site do evento), tokens, componentes e regras por tela.
-- `TASKS.md`: sprints (Etapa 4, ainda não criado).
+## Comece toda sessão por aqui
+1. `TASKS.md §0`: sprint atual e **próxima tarefa**. Execute **uma** tarefa por vez, seguindo o loop do `TASKS.md §1`.
+2. Leia só os § que a tarefa cita:
+   - `SPECS.md`: regras RN-xx, pendências P-xx, decisões D-xx;
+   - `ARCHITECTURE.md`: contratos e fluxos;
+   - `DESIGN_SYSTEM.md`: UI;
+   - `PRD.md`: o porquê.
+3. Regra, contrato ou padrão visual mudou? Atualize o documento dono no mesmo PR.
 
 ## Stack
-React + Vite + Tailwind + vite-plugin-pwa (`injectManifest`) · Supabase (Postgres + RLS, Auth, Storage, Edge Functions em Deno) · Asaas (assinatura PIX Automático + cartão).
+React 18 + Vite + TypeScript estrito + Tailwind v4 (`@theme inline`, sem `tailwind.config.ts`) + vite-plugin-pwa (`injectManifest`) + TanStack Query (persistido em IndexedDB) · Supabase (Postgres + RLS, Auth, Storage, Edge Functions em Deno) · Asaas (Pix Automático + cartão).
 
-## Diretórios
-- `supabase/migrations/`: schema; **nunca editar uma migration já aplicada em produção**, crie outra.
-- `supabase/tests/`: cenários SQL (`scenarios.sql`) + stubs de auth/storage.
-- `supabase/functions/`: Edge Functions (a criar; ver ARCHITECTURE §12).
-- `src/styles/`: `design-tokens.css` (primitivos → semânticos → componentes) e `tailwind.css` (Tailwind v4, `@theme inline`, sem tailwind.config.ts).
-- `src/`: resto do frontend a criar (estrutura em ARCHITECTURE §3).
+## Mapa do repositório
+- `supabase/migrations/`: schema. **Nunca edite uma migration já aplicada**: crie outra (só aditiva).
+- `supabase/tests/`: `scenarios.sql` (cenários `Txx … : true`) + stubs + `run_local.sh`.
+- `supabase/functions/`: Edge Functions (`_shared/` com cliente Asaas, Zod, auth).
+- `src/styles/`: `design-tokens.css` (primitivos → semânticos → componentes) + `tailwind.css`.
+- `src/domain/`: tipos gerados + unions de domínio (`today.ts`). `src/lib/errors.ts`: erros de domínio.
+- `src/features/<tela>/`, `src/ui/` (componentes base), `src/offline/` (outbox, cache de áudio), `src/sw/`.
 
-## Comandos
+## Comandos (scripts criados na S1-01)
 ```bash
-# Validar schema + regras (Postgres 16 local, sem Docker). Pré-requisito: roles anon, authenticated, service_role (bypassrls).
-PGHOST=/tmp PGPORT=5432 PGUSER=postgres ./supabase/tests/run_local.sh
+npm run dev            # Vite em http://localhost:5173
+npm run typecheck      # tsc --noEmit
+npm run lint           # ESLint (no-explicit-any = error, jsx-a11y)
+npm test               # Vitest (unit + componentes + vitest-axe)
+npm run test:e2e       # Playwright (Chromium já instalado no ambiente cloud; não rode "playwright install")
+npm run build && npm run preview   # testar PWA / Service Worker
+npm run db:test        # = PGHOST=/tmp PGPORT=5432 PGUSER=postgres ./supabase/tests/run_local.sh
+npm run db:types       # supabase gen types typescript --linked > src/domain/database.types.ts
+deno test supabase/functions
 ```
-Frontend (lint, test, build): a definir na Sprint 1. Registrar aqui quando existir.
+`db:test` exige Postgres 16 com as roles `anon`, `authenticated` e `service_role` (bypassrls).
 
-## Regras inegociáveis
-1. **Regra de negócio mora no banco.** Liberação, dias grátis, conclusão, streak e estado da assinatura ficam em `private.*` / RPCs. O frontend não decide acesso.
-2. **RLS em toda tabela nova**, com política explícita. Diário (`journal_entries`) e respostas da avaliação **não podem ter exceção para admin**.
-3. O cliente **nunca escreve** em `user_day_progress`, `subscriptions`, `payments`, `billing_events`, `user_roles`. Só via RPC ou `service_role`.
-4. Funções `SECURITY DEFINER` sempre com `set search_path = ''` e nomes qualificados (`public.x`, `private.y`).
-5. RPC nova: `revoke ... from public, anon` + `grant` explícito. As RPCs de serviço são só para `service_role`.
-6. Mudou regra → atualize `SPECS.md` (RN) e adicione um cenário em `supabase/tests/scenarios.sql`. Os cenários imprimem `Txx descrição: true`.
-7. Escritas offline precisam ser idempotentes (`client_id`, `coalesce`, `greatest`).
-8. Datas de negócio (dia local, virada às 04h) só são calculadas no banco (`private.local_date`).
-9. Segredos (service_role, Asaas, VAPID) só nas Edge Functions. CPF não é guardado no nosso banco.
-10. **UI só com tokens:** nenhum hex, px solto ou sombra fora de `design-tokens.css`. Espaço só nos degraus 1·2·3·4·5·6·8·10·12·16·20·24.
-11. **Uma ação terracota por tela**, no máximo um arco (`rounded-arch`) e um itálico de destaque (`.accent`). Microcopy sem culpa (DESIGN_SYSTEM §2.8).
+## Regras invioláveis: arquitetura
+1. **O banco é a fonte da verdade.** Liberação, dias grátis, conclusão, streak, assinatura e datas de negócio (dia local, virada às 04h) só em `private.*`/RPCs. O frontend exibe; não decide acesso.
+2. **RLS em toda tabela nova**, com política explícita. `journal_entries` e `assessment_*` **sem exceção para admin**, nunca.
+3. O cliente **nunca escreve** em `user_day_progress`, `subscriptions`, `payments`, `billing_events`, `user_roles`: só via RPC ou `service_role`.
+4. `SECURITY DEFINER` sempre com `set search_path = ''` e nomes qualificados. RPC nova: `revoke … from public, anon` + `grant` explícito; RPC de serviço só para `service_role`.
+5. **Regra de negócio nova ou alterada** → cenário em `supabase/tests/scenarios.sql` + RN no `SPECS.md`.
+6. **TypeScript sem `any`** (nem `as any`, nem `@ts-ignore`). Dados externos (RPC, Asaas, IndexedDB, env) passam por **Zod** na borda.
+7. **Erros de domínio só via `src/lib/errors.ts`** (`toDomainError`): código do banco → `DomainError` com mensagem pt-BR acolhedora. Nunca mostrar o erro cru.
+8. Escritas offline idempotentes (`client_id`, `coalesce`, `greatest`). Webhooks e cron também.
+9. Segredos (service_role, Asaas, VAPID) só nas Edge Functions. **CPF nunca é gravado nem logado.** Diário nunca em log.
+
+## Regras invioláveis: UI e design system
+1. **Só tokens/classes da marca.** Nenhum hex, px solto, `shadow-*` ou cor fora de `design-tokens.css`. Espaço só nos degraus `1·2·3·4·5·6·8·10·12·16·20·24` (nada de `p-7`).
+2. **Uma ação principal terracota por tela**; no máximo 1 arco (`rounded-arch`) e 1 itálico de destaque (`.accent`).
+3. **Microcopy sem culpa** (DS §2.8): nada de "atrasada", "perdeu", "bloqueado" seco; botão diz o resultado ("Salvar minha resposta").
+4. **WCAG 2.2 AA** (DS §2.6): alvo ≥ 44 px, foco visível, cor nunca sozinha, contraste da tabela DS §2.2, `prefers-reduced-motion`, safe areas, zoom de 200%.
+5. Todo componente cobre padrão, hover, foco, pressionado, desabilitado, carregando, vazio e erro.
+
+## Ordem das skills durante a implementação
+1. **Início da tarefa:** `16-context-and-memory-manager` (explorar só o necessário; ler os § citados).
+2. **Lógica, regra ou fluxo:** `12-test-driven-development` **antes e junto** do código (cenário SQL / Vitest / Playwright vermelho → verde → refatorar).
+3. **Telas:** `01-ui-ux-frontend-design` + `03-designlang` (tokens) → `02-impeccable` no polimento.
+4. **Interações:**
+   - `06-transitions-dev`: sheets, troca de estado, navegação;
+   - `04-react-bits`: microinterações pontuais;
+   - `05-gsap-skills`: só celebração e jornada concluída;
+   - sempre respeitando `prefers-reduced-motion`.
+5. **Bug ou teste vermelho inesperado:** `13-systematic-debugging` (reproduzir → hipótese → instrumentar → corrigir na causa + teste de regressão). Nada de correção por tentativa.
+6. **Fechar a tarefa ou PR:** `14-code-review-and-security` (checklist `TASKS.md §6`) + `15-playwright-cli` para screenshot 390×844.
+7. **Fim da sessão:** `16-context-and-memory-manager`. Atualize `TASKS.md §0` (Concluído / Em andamento / Próximos passos) e esta lista de armadilhas se descobrir uma nova.
 
 ## Armadilhas conhecidas
-- **Snapshot em testes SQL:** subconsultas no mesmo comando de uma função que escreve não veem o efeito dela. Separe ação e verificação (`\gset`).
-- **Mermaid em diagramas de sequência:** `;` quebra a mensagem. Use vírgula.
-- RPCs `VOLATILE` (ex.: `get_today`) são `POST` no PostgREST e **não** entram no Cache API do Service Worker. Persista com TanStack Query/IndexedDB.
+- **Testes SQL:** a subconsulta no mesmo comando de uma função que escreve não vê o efeito dela. Separe ação e verificação (`\gset`).
+- **Mermaid (sequência):** `;` quebra a mensagem. Use vírgula.
+- **RPC `VOLATILE`** (`get_today`) é `POST` e não entra no Cache API do Service Worker. Persista via TanStack Query.
 - `app_settings` é uma linha única (`id = true`). Sem ela, as regras retornam NULL.
-- **Tailwind v4:** nunca dê a um token o mesmo nome de uma variável do tema (`--text-*`, `--radius-*`, `--shadow-*`...). O tema gera `--x: var(--x)`. Por isso os tokens usam `--font-size-*`, `--corner-*`, `--elevation-*`, `--easing-*`.
-- O namespace de cor do Tailwind é único para bg/text/border: cada nome é um papel (`canvas`, `ink`, `highlight`, `today`...). O estado "dia atual" é `today` (`current` é palavra reservada).
+- **Status e eventos do Asaas** estão mapeados em `private.asaas_payment_status`. Valide no sandbox (S3-06) antes da produção.
+- **Tailwind v4:**
+  - nenhum token pode ter o nome de uma variável do tema (`--text-*`, `--radius-*`, `--shadow-*`…), porque o tema gera `--x: var(--x)`. Por isso os tokens usam `--font-size-*`, `--corner-*`, `--elevation-*`, `--easing-*`;
+  - o namespace de cor é único para bg/text/border: o estado "dia atual" é `today` (`current` é reservado);
+  - `rounded-full` existe fixo no Tailwind; prefira `rounded-pill`.
 - Dentro de `bg-aurora`, `kicker` e `.accent` escurecem sozinhos (contraste no fim do gradiente). Não force a cor.
-- Nomes de eventos e status do Asaas estão mapeados em `private.asaas_payment_status`; confirmar no sandbox antes de produção.
-
-## Estado atual
-- Etapas 1 (regras), 2 (arquitetura + schema/RLS + PRD) e 3 (design system) concluídas em 27/11/2026.
-- Próxima: **Etapa 4**, `TASKS.md` com as sprints semanais até 31/12.
+- O envio de e-mail padrão do Supabase só entrega para a equipe. O beta exige SMTP próprio (P3, até 12/12).
+- O `publish_at` do admin é sempre digitado em horário de Brasília. Converta e teste (22/12 04h BRT = 07h UTC).

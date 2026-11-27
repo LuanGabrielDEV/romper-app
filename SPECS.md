@@ -127,16 +127,16 @@ O dia só é concluído com as **três etapas**:
 
 ## 4. Pendências (não bloqueiam o desenvolvimento)
 
-| # | Pendência | Quem decide | Prazo sugerido |
+| # | Pendência | Quem decide | Prazo (ver TASKS §3) |
 |---|-----------|-------------|----------------|
-| P1 | Preço do plano mensal | Produto | antes da Sprint 3 (pagamentos) |
-| P2 | Total definitivo de dias por trilha | Conteúdo | antes de cadastrar o conteúdo |
-| P3 | Login (Google?), regras de push e provedor de e-mail | Produto | antes da Sprint 4 |
-| P4 | Textos de termos, privacidade e encarregado de dados (LGPD) | Jurídico/Produto | antes do beta |
-| P5 | Volume de conteúdo gravado no lançamento (mínimo sugerido: 7 grátis + 3 semanas) | Conteúdo | acompanhar semanalmente |
+| P1 | Preço do plano mensal | Produto | **11/12** (S3-02) |
+| P2 | Total definitivo de dias por trilha | Conteúdo | **08/12** (S2-10) |
+| P3 | Provedor de e-mail (SMTP) · depois: login com Google?, regras de push | Produto | **SMTP 12/12** (beta) · resto 17/12 |
+| P4 | Textos de termos, privacidade e encarregado de dados (LGPD) | Jurídico/Produto | **provisório 12/12** · final 26/12 |
+| P5 | Volume de conteúdo gravado (mínimo: 7 grátis + 21) | Conteúdo | **≥ 10 dias 13/12** · ≥ 28 dias 27/12 |
 | P6 | Beta fechado com participantes do ROMPER (~15/12) | Produto | confirmar até 05/12 |
-| P7 | Teto diário de dias: sem teto, ela pode concluir vários dias por dia e cancelar depois. Monitorar e, se preciso, ativar `max_days_per_local_day` | Produto | após o beta |
-| P9 | CNPJ e conta Asaas (produção + sandbox) e emissão de nota fiscal | Financeiro | antes da Sprint 3 |
+| P7 | Teto diário de dias: sem teto, ela pode concluir vários dias por dia e cancelar depois. Monitorar e, se preciso, ativar `max_days_per_local_day` | Produto | 22/12, com dados do beta |
+| P9 | CNPJ e conta Asaas (produção + sandbox) e emissão de nota fiscal | Financeiro | **sandbox 10/12** · produção 15/12 |
 
 ---
 
