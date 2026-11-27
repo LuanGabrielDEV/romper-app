@@ -11,5 +11,9 @@ psql -v ON_ERROR_STOP=1 -q -d "$db" -f "$here/supabase_stubs.sql"
 for f in "$here"/../migrations/*.sql; do psql -v ON_ERROR_STOP=1 -q -d "$db" -f "$f"; done
 out="$(psql -q -d "$db" -f "$here/scenarios.sql" 2>&1 | sed 's/^psql:[^ ]* NOTICE:  //' | grep '^T[0-9]')"
 echo "$out"
+# Um teste cujo resultado é NULL some da saída: compara o total esperado com o obtido.
+expected="$(grep -oE "'T[0-9]+[a-z]? " "$here/scenarios.sql" | sort -u | wc -l)"
+got="$(echo "$out" | grep -oE '^T[0-9]+[a-z]? ' | sort -u | wc -l)"
+if [ "$expected" -ne "$got" ]; then echo "FALHOU: esperados $expected cenários, obtidos $got"; exit 1; fi
 if echo "$out" | grep -Eq ': (false|f)$|should not reach|ERROR'; then echo "FALHOU"; exit 1; fi
 echo "OK: todos os cenários passaram"

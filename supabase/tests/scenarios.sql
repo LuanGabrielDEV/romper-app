@@ -226,3 +226,106 @@ select 'T40 exclusão em cascata (diário/progresso/perfil) e retenção fiscal 
    and (select count(*) from user_day_progress where user_id = '00000000-0000-0000-0000-000000000001') = 0
    and (select count(*) from subscriptions where user_id is null) = 1
    and (select count(*) from account_deletion_requests) = 1);
+
+-- =============================================================================
+-- Webhook idempotente (billing_events) e ciclo de vida da conta
+-- =============================================================================
+reset role;
+set role service_role;
+insert into billing_customers (user_id, provider_customer_id) values ('00000000-0000-0000-0000-000000000002', 'cus_2');
+insert into subscriptions (user_id, plan_id, provider_subscription_id, status)
+values ('00000000-0000-0000-0000-000000000002', (select id from plans where code = 'teste'), 'sub_2', 'pending');
+
+-- Ação e verificação em comandos separados: subconsultas do mesmo comando usam o snapshot anterior à ação.
+select ingest_billing_event('evt_1', 'PAYMENT_CREATED',
+  '{"id":"evt_1","event":"PAYMENT_CREATED","payment":{"id":"pay_1","customer":"cus_2","subscription":"sub_2","value":49.9,"billingType":"UNDEFINED","status":"PENDING","dueDate":"2026-12-01"}}') as r \gset
+select 'T41 PAYMENT_CREATED registra cobrança pendente: ' || (:'r' = 'processed'
+  and (select status from subscriptions where provider_subscription_id = 'sub_2') = 'pending'
+  and (select value_cents from payments where provider_payment_id = 'pay_1') = 4990);
+
+select ingest_billing_event('evt_2', 'PAYMENT_RECEIVED',
+  '{"id":"evt_2","event":"PAYMENT_RECEIVED","payment":{"id":"pay_1","customer":"cus_2","subscription":"sub_2","value":49.9,"billingType":"PIX","status":"RECEIVED","dueDate":"2026-12-01","paymentDate":"2026-11-27"}}') as r \gset
+select 'T42 PAYMENT_RECEIVED ativa até o próximo vencimento, via PIX: ' || (:'r' = 'processed' and (
+  select status = 'active' and billing_type = 'pix'
+     and current_period_end = (date '2026-12-01' + interval '1 month')::timestamp at time zone 'America/Sao_Paulo'
+  from subscriptions where provider_subscription_id = 'sub_2'));
+
+select ingest_billing_event('evt_2', 'PAYMENT_RECEIVED', '{"payment":{}}') as r \gset
+select 'T43 reentrega do mesmo evento é ignorada: ' || (:'r' = 'duplicate'
+  and (select count(*) from payments where provider_payment_id = 'pay_1') = 1);
+
+select ingest_billing_event('evt_3', 'PAYMENT_OVERDUE',
+  '{"id":"evt_3","event":"PAYMENT_OVERDUE","payment":{"id":"pay_1","customer":"cus_2","subscription":"sub_2","value":49.9,"billingType":"PIX","status":"OVERDUE","dueDate":"2026-12-01"}}') as r \gset
+select 'T44 evento atrasado (OVERDUE) não rebaixa pagamento confirmado: ' || (:'r' = 'processed'
+  and (select status from payments where provider_payment_id = 'pay_1') = 'received'
+  and (select status from subscriptions where provider_subscription_id = 'sub_2') = 'active');
+
+select ingest_billing_event('evt_4', 'PAYMENT_RECEIVED',
+  '{"id":"evt_4","event":"PAYMENT_RECEIVED","payment":{"id":"pay_9","customer":"cus_a","subscription":"sub_a","value":49.9,"billingType":"CREDIT_CARD","status":"CONFIRMED","dueDate":"2026-12-05"}}') as r \gset
+select 'T45a webhook antes do registro local falha (retry depois): ' || (:'r' = 'failed'
+  and (select error like 'unknown_subscription%' from billing_events where provider_event_id = 'evt_4'));
+insert into subscriptions (user_id, plan_id, provider_subscription_id, status)
+values ('00000000-0000-0000-0000-00000000000a', (select id from plans where code = 'teste'), 'sub_a', 'pending');
+reset role;
+update billing_events set received_at = now() - interval '2 minutes' where provider_event_id = 'evt_4';
+set role service_role;
+select retry_billing_events() ->> 'processed' as r \gset
+select 'T45b retry processa o evento pendente: ' || (:'r' = '1'
+  and (select status from subscriptions where provider_subscription_id = 'sub_a') = 'active'
+  and (select billing_type from subscriptions where provider_subscription_id = 'sub_a') = 'credit_card');
+
+select ingest_billing_event('evt_5', 'SUBSCRIPTION_DELETED',
+  '{"id":"evt_5","event":"SUBSCRIPTION_DELETED","subscription":{"id":"sub_2","customer":"cus_2"}}') as r \gset
+select 'T46 SUBSCRIPTION_DELETED cancela e mantém o período pago: ' || (:'r' = 'processed'
+  and (select status = 'canceled' and current_period_end is not null and cancel_at_period_end
+       from subscriptions where provider_subscription_id = 'sub_2'));
+
+select ingest_billing_event('evt_6', 'PAYMENT_REFUNDED',
+  '{"id":"evt_6","event":"PAYMENT_REFUNDED","payment":{"id":"pay_1","customer":"cus_2","subscription":"sub_2","value":49.9,"billingType":"PIX","status":"REFUNDED","dueDate":"2026-12-01"}}') as r \gset
+select 'T47 estorno remove o período pago e mantém cancelada: ' || (:'r' = 'processed'
+  and (select status = 'canceled' and current_period_end is null from subscriptions where provider_subscription_id = 'sub_2'));
+
+reset role;
+set role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000002', false);
+do $$
+begin
+  perform ingest_billing_event('evt_x', 'PAYMENT_RECEIVED', '{}');
+  raise exception 'should not reach';
+exception when others then raise notice 'T48 usuária não chama a RPC de webhook: %', sqlerrm like 'permission denied%';
+end $$;
+select 'T49a usuária vê a própria assinatura, não billing_events: ' ||
+  ((select count(*) from subscriptions) = 1 and (select count(*) from billing_events) = 0);
+select 'T49b pedido de exclusão registrado: ' || (request_account_deletion() > now());
+
+reset role;
+set role service_role;
+do $$
+begin
+  perform prepare_account_deletion('00000000-0000-0000-0000-000000000002');
+  raise exception 'should not reach';
+exception when others then raise notice 'T50 exclusão antes da carência é recusada: %', sqlerrm = 'deletion_not_due';
+end $$;
+reset role;
+update account_deletion_requests set scheduled_for = now() - interval '1 minute'
+ where user_id = '00000000-0000-0000-0000-000000000002';
+set role service_role;
+select prepare_account_deletion('00000000-0000-0000-0000-000000000002') ->> 'provider_customer_id' as r \gset
+select 'T51 preparo anonimiza os payloads do gateway: ' || (:'r' = 'cus_2'
+  and (select count(*) from billing_events where payload -> 'payment' ->> 'customer' = 'cus_2'
+         or payload -> 'subscription' ->> 'customer' = 'cus_2') = 0);
+reset role;
+delete from auth.users where id = '00000000-0000-0000-0000-000000000002';   -- = auth.admin.deleteUser
+set role service_role;
+select complete_account_deletion('00000000-0000-0000-0000-000000000002');
+select 'T52 exclusão concluída com retenção fiscal anonimizada: ' || (
+  (select completed_at is not null from account_deletion_requests where user_id = '00000000-0000-0000-0000-000000000002')
+  and (select user_id is null from subscriptions where provider_subscription_id = 'sub_2')
+  and (select user_id is null from payments where provider_payment_id = 'pay_1')
+  and (select user_id is null from billing_customers where provider_customer_id = 'cus_2'));
+
+reset role;
+update billing_events set received_at = now() - interval '100 days' where provider_event_id = 'evt_4';
+set role service_role;
+select 'T53 payloads antigos são expurgados (minimização): ' || (purge_billing_payloads() = 1);
+reset role;

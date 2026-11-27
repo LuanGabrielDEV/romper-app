@@ -2,7 +2,7 @@
 
 > PWA de evolução pessoal contínua para mulheres, pós-evento ROMPER.
 > Meta: versão PWA **pronta para vendas até 31/12/2026**.
-> Status: **Etapa 1 (regras de negócio) validada em 27/11/2026.** Este documento é a fonte de verdade das regras; o schema que as implementa está em `supabase/migrations/` e os diagramas em `ARCHITECTURE.md`.
+> Status: **Etapa 1 (regras) validada e Etapa 2 (arquitetura + schema/RLS) entregue em 27/11/2026.** Este documento é a fonte de verdade das regras. O *porquê* do produto está em `PRD.md`, o *como* em `ARCHITECTURE.md` e o schema em `supabase/migrations/`.
 
 ---
 
@@ -30,6 +30,7 @@ Stack fechada: React + Vite + Tailwind + vite-plugin-pwa · Supabase (Postgres +
 - A contagem é por **dia de conteúdo liberado**, não por dia de calendário: quem pausa não perde os dias grátis.
 - O direito ao dia grátis é **decidido e congelado no momento em que o dia é liberado** (`user_day_progress.granted_free`). Mudar a configuração depois não tira dias já concedidos.
 - Dias marcados como `free` pelo admin (`track_days.access_tier`) são gratuitos para todas, sempre.
+- "Gratuito" dispensa pagamento, **não a ordem da jornada**: um dia `free` só abre quando ela chega nele (ARCHITECTURE §5.1).
 
 ### RN-02 · Fim do período grátis, cancelamento e inadimplência
 - Sem acesso pago, os **dias pagos ficam bloqueados**, inclusive para ouvir de novo. Os dias grátis continuam acessíveis.
@@ -99,7 +100,8 @@ O dia só é concluído com as **três etapas**:
 - **Ninguém além dela lê o diário, nem o admin.** O bloqueio no banco (RLS) não tem exceção para admin. O mesmo vale para as respostas da avaliação. A equipe vê só métricas agregadas.
 - O **consentimento é versionado** e só pode ser acrescentado, nunca alterado (`consents`). A versão vigente dos termos e da política fica em `app_settings`.
 - **Exclusão de conta:**
-  - Ela pede a exclusão e tem **7 dias para desistir**. Depois disso, uma rotina agendada cancela a assinatura no Asaas e exclui a usuária do Auth.
+  - Ela pede a exclusão e tem **7 dias para desistir**. A cobrança recorrente é **cancelada no momento do pedido** (nada é cobrado na carência, e o acesso pago segue até o fim do período). Se ela desistir, assina de novo. *(Proposta técnica, confirmar: P10.)*
+  - Depois da carência, uma rotina agendada anonimiza os dados do gateway (nome, e-mail e CPF guardados no payload dos webhooks) e exclui a usuária do Auth.
   - Todos os dados pessoais são apagados em cascata.
   - Ficam guardados só os **registros fiscais** (assinaturas e pagamentos), anonimizados com `user_id = NULL`, por obrigação legal.
 - A política de privacidade e os termos de uso **estão sendo escritos** e serão publicados antes das vendas.
@@ -136,6 +138,8 @@ O dia só é concluído com as **três etapas**:
 | P7 | Teto diário de dias: sem teto, ela pode concluir vários dias por dia e cancelar depois. Monitorar e, se preciso, ativar `max_days_per_local_day` | Produto | após o beta |
 | P8 | Confirmar a interpretação da RN-04 (pergunta marcar a atividade?) | Produto | próxima resposta |
 | P9 | CNPJ e conta Asaas (produção + sandbox) e emissão de nota fiscal | Financeiro | antes da Sprint 3 |
+| P10 | Pedido de exclusão cancela a cobrança na hora (em vez de cancelar só ao fim da carência) | Produto | antes da Sprint 4 |
+| P11 | Dias `free` liberados só na ordem da jornada ou visíveis para todas a qualquer momento | Produto | antes do cadastro de conteúdo |
 
 ---
 
@@ -147,7 +151,7 @@ App nativo e DRM de áudio · plano anual · exportação dos dados (portabilida
 
 ## 6. Critérios de aceite das regras (automatizados)
 
-`supabase/tests/scenarios.sql` cobre as regras acima contra a migration real, num PostgreSQL 16 local. Para rodar: `supabase/tests/run_local.sh`.
+`supabase/tests/scenarios.sql` cobre as regras acima com **56 cenários** contra as migrations reais, num PostgreSQL 16 local. Para rodar: `supabase/tests/run_local.sh` (falha se algum cenário der falso, der erro ou sumir da saída).
 
 | Testes | Regra |
 |--------|-------|
@@ -161,3 +165,6 @@ App nativo e DRM de áudio · plano anual · exportação dos dados (portabilida
 | T29–T35 | Assinatura, tolerância, cancelamento até o fim do período, histórico sempre acessível (RN-02) |
 | T30, T36 | Agendamento do admin e política com calendário (RN-05, RN-06) |
 | T37–T38 | Convite do evento (RN-03) |
+| T41–T47 | Webhook idempotente: reentrega, evento fora de ordem, retry, cancelamento, estorno (RN-09) |
+| T48–T49 | Usuária não chama as RPCs de serviço nem lê `billing_events` |
+| T50–T53 | Exclusão: carência respeitada, anonimização do gateway, retenção fiscal, expurgo em 90 dias (RN-12) |
