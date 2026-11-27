@@ -1,0 +1,263 @@
+/* =============================================================================
+   Romper por Dentro — entrada do Tailwind CSS v4
+   -----------------------------------------------------------------------------
+   Importada uma única vez em src/main.tsx. Com Tailwind v4 não há
+   tailwind.config.ts: o tema vive aqui, em @theme.
+
+   Regra: o @theme SÓ aponta para tokens de design-tokens.css (var(--...)).
+   Nenhum hex, px ou curva nova entra aqui. Para mudar um valor, mude o token.
+
+   `inline`: as utilidades usam a referência ao token diretamente
+   (ex.: .bg-canvas { background-color: var(--surface-canvas) }).
+
+   Paletas, sombras, raios e fontes padrão do Tailwind são zerados para que só
+   existam as utilidades da marca (ex.: `bg-red-500` não existe e não compila).
+   ============================================================================= */
+
+@import "tailwindcss";
+@import "./design-tokens.css";
+
+@theme inline {
+  /* ---------------------------------------------------------------------------
+     Cores. O namespace é compartilhado por bg-*, text-*, border-*, ring-*,
+     fill-*, stroke-*..., então cada nome descreve um papel único.
+     --------------------------------------------------------------------------- */
+  --color-*: initial;
+
+  /* Superfícies → bg-* */
+  --color-canvas:  var(--surface-canvas);
+  --color-sunken:  var(--surface-sunken);
+  --color-raised:  var(--surface-raised);
+  --color-tile:    var(--surface-accent);
+  --color-inverse: var(--surface-inverse);
+  --color-brand:   var(--surface-brand);
+  --color-overlay: var(--surface-overlay);
+  --color-glass:   var(--surface-glass);
+
+  /* Texto → text-* */
+  --color-ink:               var(--text-primary);
+  --color-body:              var(--text-body);
+  --color-muted:             var(--text-muted);
+  --color-disabled:          var(--text-disabled);
+  --color-highlight:         var(--text-accent);
+  --color-kicker:            var(--text-kicker);
+  --color-calm:              var(--text-calm);
+  --color-on-brand:          var(--text-on-brand);
+  --color-on-inverse:        var(--text-on-inverse);
+  --color-on-inverse-accent: var(--text-on-inverse-accent);
+  --color-link:              var(--text-link);
+  --color-link-hover:        var(--text-link-hover);
+
+  /* Bordas → border-*, divide-*, outline-*, ring-* */
+  --color-hairline: var(--border-hairline);
+  --color-frame:    var(--border-frame);
+  --color-control:  var(--border-control);
+  --color-strong:   var(--border-strong);
+  --color-focus:    var(--focus-ring-color);
+
+  /* Ações */
+  --color-action:         var(--action-primary-bg);
+  --color-action-hover:   var(--action-primary-bg-hover);
+  --color-action-pressed: var(--action-primary-bg-pressed);
+  --color-on-action:      var(--action-primary-fg);
+  --color-secondary-hover: var(--action-secondary-bg-hover);
+  --color-danger:         var(--action-danger-bg);
+  --color-on-danger:      var(--action-danger-fg);
+
+  /* Estados da jornada: <estado> = texto/ícone/sólido · <estado>-soft = fundo */
+  --color-done:          var(--state-done-fg);
+  --color-done-soft:     var(--state-done-bg);
+  --color-today:         var(--state-current-fg);     /* dia atual */
+  --color-today-solid:   var(--state-current-solid);
+  --color-today-soft:    var(--state-current-bg);
+  --color-locked:        var(--state-locked-fg);
+  --color-locked-soft:   var(--state-locked-bg);
+  --color-locked-line:   var(--state-locked-line);
+  --color-waiting:       var(--state-waiting-fg);
+  --color-waiting-soft:  var(--state-waiting-bg);
+  --color-info:          var(--state-info-fg);
+  --color-info-soft:     var(--state-info-bg);
+  --color-warning:       var(--state-warning-fg);
+  --color-warning-soft:  var(--state-warning-bg);
+  --color-success:       var(--state-success-fg);
+  --color-success-soft:  var(--state-success-bg);
+  --color-error:         var(--state-danger-fg);
+  --color-error-soft:    var(--state-danger-bg);
+
+  /* ---------------------------------------------------------------------------
+     Tipografia
+     --------------------------------------------------------------------------- */
+  --font-*: initial;
+  --font-display: var(--font-serif);   /* font-display: títulos, pergunta do dia */
+  --font-body:    var(--font-sans);    /* font-body: leitura e UI (padrão do html) */
+
+  --font-weight-regular: var(--weight-regular);
+  --font-weight-medium:  var(--weight-medium);
+  --font-weight-bold:    var(--weight-bold);
+
+  /* Tamanho + altura de linha padrão de cada degrau (text-md já traz leading 1.7) */
+  --text-*: initial;
+  --text-xs:   var(--font-size-xs);
+  --text-xs--line-height: var(--line-height-normal);
+  --text-sm:   var(--font-size-sm);
+  --text-sm--line-height: var(--line-height-normal);
+  --text-base: var(--font-size-base);
+  --text-base--line-height: var(--line-height-normal);
+  --text-md:   var(--font-size-md);
+  --text-md--line-height: var(--line-height-relaxed);
+  --text-lg:   var(--font-size-lg);
+  --text-lg--line-height: var(--line-height-snug);
+  --text-xl:   var(--font-size-xl);
+  --text-xl--line-height: var(--line-height-snug);
+  --text-2xl:  var(--font-size-2xl);
+  --text-2xl--line-height: var(--line-height-tight);
+  --text-2xl--letter-spacing: var(--letter-spacing-display);
+  --text-3xl:  var(--font-size-3xl);
+  --text-3xl--line-height: var(--line-height-tight);
+  --text-3xl--letter-spacing: var(--letter-spacing-display);
+  --text-4xl:  var(--font-size-4xl);
+  --text-4xl--line-height: var(--line-height-tight);
+  --text-4xl--letter-spacing: var(--letter-spacing-display);
+
+  --leading-*: initial;
+  --leading-tight:   var(--line-height-tight);
+  --leading-snug:    var(--line-height-snug);
+  --leading-normal:  var(--line-height-normal);
+  --leading-relaxed: var(--line-height-relaxed);
+
+  --tracking-*: initial;
+  --tracking-display: var(--letter-spacing-display);
+  --tracking-normal:  var(--letter-spacing-normal);
+  --tracking-kicker:  var(--letter-spacing-kicker);
+  --tracking-caps:    var(--letter-spacing-caps);
+
+  /* ---------------------------------------------------------------------------
+     Espaço, layout, forma, profundidade, movimento
+     --------------------------------------------------------------------------- */
+  /* p-4 = 16px, gap-6 = 24px... base 4px. Degraus permitidos: DESIGN_SYSTEM.md §2.3 */
+  --spacing: var(--space-1);
+
+  --container-*: initial;
+  --container-app:     var(--layout-max);        /* max-w-app */
+  --container-admin:   var(--layout-max-admin);  /* max-w-admin */
+  --container-reading: var(--measure-reading);   /* max-w-reading */
+
+  --radius-*: initial;
+  --radius-sm:   var(--corner-sm);
+  --radius-md:   var(--corner-md);
+  --radius-lg:   var(--corner-lg);
+  --radius-xl:   var(--corner-xl);
+  --radius-pill: var(--corner-pill);
+  --radius-arch: var(--corner-arch);   /* rounded-arch */
+
+  --shadow-*: initial;
+  --shadow-raised:  var(--elevation-raised);
+  --shadow-overlay: var(--elevation-overlay);
+  --shadow-modal:   var(--elevation-modal);
+
+  --ease-*: initial;
+  --ease-out:    var(--easing-out);
+  --ease-in-out: var(--easing-in-out);
+  --ease-gentle: var(--easing-gentle);
+
+  --animate-*: initial;
+  --animate-rise: rise var(--duration-slow) var(--easing-out) both;   /* animate-rise: entrada de blocos */
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(0.5rem); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+}
+
+/* -----------------------------------------------------------------------------
+   Utilidades da marca (sem valores novos: só tokens)
+   ----------------------------------------------------------------------------- */
+
+/* Alvo de toque mínimo (WCAG 2.5.8): use em todo controle sem altura própria */
+@utility tap {
+  min-height: var(--touch-target);
+  min-width: var(--touch-target);
+}
+
+/* Interior das molduras em arco e do paywall */
+@utility bg-aurora {
+  background-image: var(--surface-aurora);
+  /* O fim do gradiente (#f1d8c4) é mais escuro: rótulo e destaque escurecem sozinhos aqui dentro */
+  --text-kicker: var(--text-kicker-on-aurora);
+  --text-accent: var(--text-accent-on-aurora);
+}
+
+/* Vidro da barra inferior */
+@utility glass {
+  background-color: var(--surface-glass);
+  -webkit-backdrop-filter: blur(var(--c-nav-blur));
+  backdrop-filter: blur(var(--c-nav-blur));
+}
+
+/* Safe areas (notch / barra home do iPhone) */
+@utility pt-safe {
+  padding-top: max(var(--space-4), var(--safe-top));
+}
+@utility pb-safe {
+  padding-bottom: max(var(--space-4), var(--safe-bottom));
+}
+/* Conteúdo que rola acima da BottomNav */
+@utility pb-nav {
+  padding-bottom: calc(var(--bottom-nav-height) + var(--safe-bottom) + var(--space-6));
+}
+@utility px-gutter {
+  padding-left: max(var(--gutter), var(--safe-left));
+  padding-right: max(var(--gutter), var(--safe-right));
+}
+
+/* Anel de foco da marca (para elementos com outline removido por design) */
+@utility focus-ring {
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--c-focus-ring);
+  }
+}
+
+/* Duração de transição pelos tokens: duration-fast / duration-base / duration-slow */
+@utility duration-instant { transition-duration: var(--duration-instant); }
+@utility duration-fast    { transition-duration: var(--duration-fast); }
+@utility duration-base    { transition-duration: var(--duration-base); }
+@utility duration-slow    { transition-duration: var(--duration-slow); }
+
+/* Feedback de pressionar (respeita reduced-motion via --press-scale) */
+@utility pressable {
+  transition: transform var(--duration-instant) var(--easing-out);
+  &:active { transform: scale(var(--press-scale)); }
+}
+
+/* Rótulo em itálico serifado ocre (o "Palestrante convidada" do site) */
+@utility kicker {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: var(--font-size-md);
+  letter-spacing: var(--letter-spacing-kicker);
+  color: var(--text-kicker);
+}
+
+/* Destaque em itálico terracota dentro de títulos: <h1>Hoje, <em class="accent">um passo</em></h1> */
+@utility accent {
+  font-family: var(--font-serif);
+  font-style: italic;
+  color: var(--text-accent);
+}
+
+/* -----------------------------------------------------------------------------
+   Base de elementos
+   ----------------------------------------------------------------------------- */
+@layer base {
+  h1, h2, h3 {
+    font-family: var(--font-serif);
+    font-weight: var(--weight-regular);
+    color: var(--text-primary);
+    letter-spacing: var(--letter-spacing-display);
+    text-wrap: balance;
+  }
+  p { text-wrap: pretty; }
+  button, [role="button"] { cursor: pointer; }
+  input, textarea, select { font: inherit; color: inherit; }
+}

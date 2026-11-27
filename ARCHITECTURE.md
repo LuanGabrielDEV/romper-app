@@ -87,13 +87,14 @@ flowchart TD
 
 ```text
 romper-app/
-├── PRD.md · SPECS.md · ARCHITECTURE.md · TASKS.md · CLAUDE.md
+├── PRD.md · SPECS.md · ARCHITECTURE.md · DESIGN_SYSTEM.md · TASKS.md · CLAUDE.md
+├── docs/design/                     # amostra renderizada dos tokens
 ├── index.html · vite.config.ts · tailwind.config.ts · tsconfig.json · package.json
 ├── public/                          # ícones do PWA, apple-touch-icon, splash
 ├── src/
 │   ├── main.tsx
 │   ├── app/                         # router, providers, AppShell, BottomNav (Hoje/Trilhas/Diário/Evolução)
-│   ├── styles/                      # design-tokens.css (Etapa 3), globals.css
+│   ├── styles/                      # design-tokens.css + tailwind.css (Etapa 3, ver DESIGN_SYSTEM.md)
 │   ├── lib/
 │   │   ├── supabase.ts              # client único (tipado com database.types.ts)
 │   │   ├── env.ts                   # validação das variáveis com Zod

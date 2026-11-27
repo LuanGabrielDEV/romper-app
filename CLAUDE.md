@@ -7,6 +7,7 @@ Meta: pronto para vendas em **31/12/2026**. Idioma do produto, da documentação
 - `PRD.md`: por que e para quem; épicos E1–E8; métricas; marcos.
 - `SPECS.md`: **regras de negócio RN-01…RN-12** e pendências P-xx. É a fonte de verdade das regras.
 - `ARCHITECTURE.md`: camadas, pastas, DER, fluxos, RLS, contrato das RPCs, offline, exclusão de conta.
+- `DESIGN_SYSTEM.md`: linguagem visual (base: site do evento), tokens, componentes e regras por tela.
 - `TASKS.md`: sprints (Etapa 4, ainda não criado).
 
 ## Stack
@@ -16,7 +17,8 @@ React + Vite + Tailwind + vite-plugin-pwa (`injectManifest`) · Supabase (Postgr
 - `supabase/migrations/`: schema; **nunca editar uma migration já aplicada em produção**, crie outra.
 - `supabase/tests/`: cenários SQL (`scenarios.sql`) + stubs de auth/storage.
 - `supabase/functions/`: Edge Functions (a criar; ver ARCHITECTURE §12).
-- `src/`: frontend (a criar; estrutura em ARCHITECTURE §3).
+- `src/styles/`: `design-tokens.css` (primitivos → semânticos → componentes) e `tailwind.css` (Tailwind v4, `@theme inline`, sem tailwind.config.ts).
+- `src/`: resto do frontend a criar (estrutura em ARCHITECTURE §3).
 
 ## Comandos
 ```bash
@@ -35,14 +37,19 @@ Frontend (lint, test, build): a definir na Sprint 1. Registrar aqui quando exist
 7. Escritas offline precisam ser idempotentes (`client_id`, `coalesce`, `greatest`).
 8. Datas de negócio (dia local, virada às 04h) só são calculadas no banco (`private.local_date`).
 9. Segredos (service_role, Asaas, VAPID) só nas Edge Functions. CPF não é guardado no nosso banco.
+10. **UI só com tokens:** nenhum hex, px solto ou sombra fora de `design-tokens.css`. Espaço só nos degraus 1·2·3·4·5·6·8·10·12·16·20·24.
+11. **Uma ação terracota por tela**, no máximo um arco (`rounded-arch`) e um itálico de destaque (`.accent`). Microcopy sem culpa (DESIGN_SYSTEM §2.8).
 
 ## Armadilhas conhecidas
 - **Snapshot em testes SQL:** subconsultas no mesmo comando de uma função que escreve não veem o efeito dela. Separe ação e verificação (`\gset`).
 - **Mermaid em diagramas de sequência:** `;` quebra a mensagem. Use vírgula.
 - RPCs `VOLATILE` (ex.: `get_today`) são `POST` no PostgREST e **não** entram no Cache API do Service Worker. Persista com TanStack Query/IndexedDB.
 - `app_settings` é uma linha única (`id = true`). Sem ela, as regras retornam NULL.
+- **Tailwind v4:** nunca dê a um token o mesmo nome de uma variável do tema (`--text-*`, `--radius-*`, `--shadow-*`...). O tema gera `--x: var(--x)`. Por isso os tokens usam `--font-size-*`, `--corner-*`, `--elevation-*`, `--easing-*`.
+- O namespace de cor do Tailwind é único para bg/text/border: cada nome é um papel (`canvas`, `ink`, `highlight`, `today`...). O estado "dia atual" é `today` (`current` é palavra reservada).
+- Dentro de `bg-aurora`, `kicker` e `.accent` escurecem sozinhos (contraste no fim do gradiente). Não force a cor.
 - Nomes de eventos e status do Asaas estão mapeados em `private.asaas_payment_status`; confirmar no sandbox antes de produção.
 
 ## Estado atual
-- Etapas 1 (regras) e 2 (arquitetura + schema/RLS + PRD) concluídas em 27/11/2026.
-- Próxima: **Etapa 3**, `src/styles/design-tokens.css` (paleta terrosa, serif + sans, espaçamento).
+- Etapas 1 (regras), 2 (arquitetura + schema/RLS + PRD) e 3 (design system) concluídas em 27/11/2026.
+- Próxima: **Etapa 4**, `TASKS.md` com as sprints semanais até 31/12.
