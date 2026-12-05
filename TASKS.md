@@ -10,9 +10,9 @@
 | Campo | Valor |
 |---|---|
 | **Sprint** | S1 · Base (27/11 → 03/12) |
-| **Concluído** | Planejamento (Etapas 1–4 + Revisão 1 do design) · **S1-01** scaffold · **S1-02** CI · **S1-03** Tailwind/fontes/tokens · **S1-04** PWA · **S1-05** schema no Supabase (5 migrations, 60 cenários SQL) · **S1-07** cliente Supabase + env (Zod) · **S1-08** domínio + erros · **S1-09** rotas + barra inferior · **S1-10** componentes base · **S1-11** conta + consentimento (05/12) |
+| **Concluído** | Planejamento (Etapas 1–4 + Revisão 1 do design) · **S1-01** scaffold · **S1-02** CI · **S1-03** Tailwind/fontes/tokens · **S1-04** PWA · **S1-05** schema no Supabase (5 migrations, 60 cenários SQL) · **S1-07** cliente Supabase + env (Zod) · **S1-08** domínio + erros · **S1-09** rotas + barra inferior · **S1-10** componentes base · **S1-11** conta + consentimento · **S1-12** dados + cache por usuária (05/12) |
 | **Em andamento** | **S1-06** seed: verificado localmente (S01–S09); falta `npm run db:seed` no Supabase · **migration `20261205000000`** (visitante lê versões legais, para o cadastro) aplicada só localmente: falta `npm run db:push` |
-| **Próxima tarefa** | **S1-12** dados: TanStack Query + persistência |
+| **Próxima tarefa** | **S1-13** tela Hoje v0 (prova também o offline e o logout da S1-12 no navegador) |
 | **Bloqueios ativos** | Token do Supabase: revogar o colado no chat e salvar um novo como *Network secret* de `api.supabase.com` no ambiente `romper-app` (`docs/ops/supabase.md`) · Região do projeto de produção (`sa-east-1` recomendada) · P6 (confirmar beta) até 05/12 |
 | **Decisões recentes** | D-08, D-10, D-11 (SPECS §4) · React 19 / TS 6 / ESLint 9 / Tailwind 4.3.5 (CLAUDE.md) |
 | **Última sessão** | 27/11/2026 · encerrada a pedido; tudo commitado na branch `claude/romper-por-dentro-setup-2c2kat` |
@@ -178,7 +178,7 @@ Legenda: **Arquivos** · **Fazer** · **Aceite** (verificável) · **Depende de*
   - trocar `current_terms_version` força o novo aceite.
 - **Depende de:** S1-07, S1-10 · **Externo:** P4 (versão provisória basta)
 
-#### [ ] S1-12 · Dados: TanStack Query + persistência
+#### [x] S1-12 · Dados: TanStack Query + persistência (testes de navegador do offline/logout na S1-13)
 - **Arquivos:** `src/app/providers.tsx`, `src/lib/query.ts`, `src/features/today/useToday.ts`
 - **Fazer:**
   - QueryClient com persistência em IndexedDB (`@tanstack/query-async-storage-persister` + `idb-keyval`), chaves centralizadas;

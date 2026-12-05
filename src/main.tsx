@@ -7,6 +7,7 @@ import './styles/tailwind.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, RouterProvider } from 'react-router';
+import { AppProviders } from './app/AppProviders';
 import { routes } from './app/routes';
 import { AuthProvider } from './features/auth/AuthProvider';
 import { UpdatePrompt } from './app/UpdatePrompt';
@@ -21,7 +22,9 @@ const router = createBrowserRouter(routes);
 createRoot(rootElement).render(
   <StrictMode>
     <AuthProvider>
-      <RouterProvider router={router} />
+      <AppProviders>
+        <RouterProvider router={router} />
+      </AppProviders>
     </AuthProvider>
     <UpdatePrompt />
   </StrictMode>,
