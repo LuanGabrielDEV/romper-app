@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
+import { signedIn } from './support/supabase';
 
 test('a página abre em pt-BR, com título e viewport acessível', async ({ page }) => {
+  await signedIn(page);
   await page.goto('/');
   await expect(page).toHaveURL(/\/hoje$/);
   await expect(page).toHaveTitle('Hoje · Romper por Dentro');

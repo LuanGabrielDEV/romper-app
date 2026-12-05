@@ -1,8 +1,13 @@
 import { expect, test } from '@playwright/test';
+import { signedIn } from './support/supabase';
 
 const NAV = { name: 'Navegação principal' } as const;
 
 test.describe('navegação (S1-09, DS §4.6)', () => {
+  test.beforeEach(async ({ page }) => {
+    await signedIn(page);
+  });
+
   test('a barra leva a cada área e marca a atual', async ({ page }) => {
     await page.goto('/');
     await expect(page).toHaveURL(/\/hoje$/);
@@ -49,13 +54,18 @@ test.describe('navegação (S1-09, DS §4.6)', () => {
     expect((text?.y ?? 0) + (text?.height ?? 0)).toBeLessThanOrEqual(navBox?.y ?? 0);
   });
 
-  test('a barra some em /entrar e no /admin (carregado sob demanda)', async ({ page }) => {
-    await page.goto('/entrar');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Entrar');
+  test('a barra some nos documentos e no /admin (carregado sob demanda)', async ({ page }) => {
+    await page.goto('/termos');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Termos de uso');
     await expect(page.getByRole('navigation', NAV)).toHaveCount(0);
     await page.goto('/admin');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Painel administrativo');
     await expect(page.getByRole('navigation', NAV)).toHaveCount(0);
+  });
+
+  test('quem já entrou e abre /entrar vai direto para o Hoje', async ({ page }) => {
+    await page.goto('/entrar');
+    await expect(page).toHaveURL(/\/hoje$/);
   });
 
   test('link direto e recarregar funcionam (navegação de app de página única)', async ({

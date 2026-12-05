@@ -17,6 +17,11 @@ export type DomainErrorCode =
   | 'invalid_position'
   | 'not_found'
   | 'not_allowed'
+  | 'invalid_credentials'
+  | 'email_not_confirmed'
+  | 'email_taken'
+  | 'weak_password'
+  | 'rate_limited'
   | 'network'
   | 'unknown';
 
@@ -35,6 +40,12 @@ const MESSAGES: Record<DomainErrorCode, string> = {
   invalid_position: 'Não conseguimos registrar esse ponto do áudio. Tente tocar de novo.',
   not_found: 'Não encontramos o que você procurava. Volte e tente de novo.',
   not_allowed: 'Você não tem acesso a essa parte do app.',
+  invalid_credentials: 'E-mail ou senha não conferem.',
+  email_not_confirmed: 'Confirme seu e-mail pelo link que enviamos para entrar.',
+  email_taken: 'Já existe uma conta com esse e-mail. Que tal entrar?',
+  weak_password:
+    'Escolha uma senha mais forte: pelo menos 8 caracteres, misturando letras e números.',
+  rate_limited: 'Muitas tentativas seguidas. Espere um minuto e tente de novo.',
   network: 'Parece que você está sem internet. Tente de novo em instantes.',
   unknown: 'Algo saiu do lugar por aqui. Tente de novo em instantes.',
 };
@@ -72,6 +83,26 @@ const RPC_CODES: Readonly<Record<string, DomainErrorCode>> = {
   attempt_not_found: 'not_found',
 };
 
+// Códigos do Supabase Auth (AuthApiError.code)
+const AUTH_CODES: Readonly<Record<string, DomainErrorCode>> = {
+  invalid_credentials: 'invalid_credentials',
+  email_not_confirmed: 'email_not_confirmed',
+  user_already_exists: 'email_taken',
+  email_exists: 'email_taken',
+  weak_password: 'weak_password',
+  over_request_rate_limit: 'rate_limited',
+  over_email_send_rate_limit: 'rate_limited',
+  session_not_found: 'not_authenticated',
+  refresh_token_not_found: 'not_authenticated',
+};
+
+function authCodeOf(raw: unknown): DomainErrorCode | undefined {
+  if (typeof raw === 'object' && raw !== null && 'code' in raw && typeof raw.code === 'string') {
+    return AUTH_CODES[raw.code];
+  }
+  return undefined;
+}
+
 const NETWORK = /failed to fetch|load failed|networkerror|network request failed|fetch failed/i;
 const NOT_ALLOWED = /permission denied|row-level security/i;
 
@@ -90,6 +121,8 @@ function messageOf(raw: unknown): string | null {
 
 export function toDomainError(raw: unknown): DomainError {
   if (raw instanceof DomainError) return raw;
+  const authCode = authCodeOf(raw);
+  if (authCode) return new DomainError(authCode, raw);
   const message = messageOf(raw);
   if (message === null) return new DomainError('unknown', raw);
 

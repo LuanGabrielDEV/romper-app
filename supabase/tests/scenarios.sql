@@ -361,3 +361,15 @@ select set_config('request.jwt.claim.sub', '', false);
 select 'T56 visitante lê só os planos ativos (página de preços): ' ||
   ((select count(*) from plans where code = 'vitrine') = 1 and (select count(*) from plans where not is_active) = 0);
 reset role;
+
+-- Cadastro (S1-11): o visitante precisa ler a versão vigente dos termos e da política,
+-- e nada além disso de app_settings.
+reset role;
+set role anon;
+select set_config('request.jwt.claim.sub', '', false);
+select 'T57 visitante lê só as versões legais de app_settings: ' || (
+  (select count(*) from app_settings where current_terms_version is not null) = 1
+  and has_column_privilege('anon', 'public.app_settings', 'current_privacy_version', 'select')
+  and not has_column_privilege('anon', 'public.app_settings', 'free_journey_days', 'select')
+  and not has_table_privilege('anon', 'public.app_settings', 'update'));
+reset role;

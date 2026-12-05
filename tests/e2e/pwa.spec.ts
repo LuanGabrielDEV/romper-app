@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { signedIn } from './support/supabase';
 
 interface ManifestIcon {
   src: string;
@@ -41,6 +42,7 @@ test.describe('PWA', () => {
   });
 
   test('registra o Service Worker e reabre o app sem internet', async ({ page, context }) => {
+    await signedIn(page);
     await page.goto('/');
     await page.evaluate(async () => {
       await navigator.serviceWorker.ready;

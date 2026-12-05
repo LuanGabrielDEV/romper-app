@@ -11,6 +11,12 @@ describe('isNavVisible (DS §4.6)', () => {
 
   it.each([
     '/entrar',
+    '/cadastro',
+    '/recuperar-senha',
+    '/nova-senha',
+    '/consentimento',
+    '/termos',
+    '/privacidade',
     '/admin',
     '/admin/conteudo',
     '/onboarding',

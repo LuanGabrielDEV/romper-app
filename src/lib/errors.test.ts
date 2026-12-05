@@ -91,3 +91,43 @@ describe('toDomainError', () => {
     expect(toDomainError(original)).toBe(original);
   });
 });
+
+describe('erros de autenticação (Supabase Auth: error.code)', () => {
+  const auth = (code: string, message = 'x') => ({
+    name: 'AuthApiError',
+    code,
+    message,
+    status: 400,
+  });
+  it.each([
+    [
+      'invalid_credentials',
+      auth('invalid_credentials', 'Invalid login credentials'),
+      'E-mail ou senha não conferem.',
+    ],
+    [
+      'email_not_confirmed',
+      auth('email_not_confirmed'),
+      'Confirme seu e-mail pelo link que enviamos para entrar.',
+    ],
+    [
+      'email_taken',
+      auth('user_already_exists'),
+      'Já existe uma conta com esse e-mail. Que tal entrar?',
+    ],
+    ['email_taken', auth('email_exists'), 'Já existe uma conta com esse e-mail. Que tal entrar?'],
+    ['weak_password', auth('weak_password'), /senha mais forte/],
+    ['rate_limited', auth('over_request_rate_limit'), /Espere um minuto/],
+    ['rate_limited', auth('over_email_send_rate_limit'), /Espere um minuto/],
+    ['not_authenticated', auth('session_not_found'), /Entre de novo/],
+  ])('%s', (code, raw, message) => {
+    const error = toDomainError(raw);
+    expect(error.code).toBe(code);
+    if (typeof message === 'string') expect(error.message).toBe(message);
+    else expect(error.message).toMatch(message);
+  });
+
+  it('código de auth desconhecido não vaza a mensagem em inglês', () => {
+    expect(toDomainError(auth('saml_provider_disabled', 'SAML disabled')).code).toBe('unknown');
+  });
+});

@@ -41,6 +41,12 @@ export default defineConfig({
     {
       command: 'npm run build && npm run preview',
       url: 'http://localhost:4173',
+      // Build de teste aponta para um Supabase fictício: os testes simulam a rede
+      // (tests/e2e/support/supabase.ts) e nada chega ao Supabase real.
+      env: {
+        VITE_SUPABASE_URL: 'https://e2e.supabase.test',
+        VITE_SUPABASE_ANON_KEY: 'sb_publishable_e2e_placeholder_key',
+      },
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,
     },

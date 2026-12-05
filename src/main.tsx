@@ -8,6 +8,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, RouterProvider } from 'react-router';
 import { routes } from './app/routes';
+import { AuthProvider } from './features/auth/AuthProvider';
 import { UpdatePrompt } from './app/UpdatePrompt';
 
 const rootElement = document.getElementById('root');
@@ -19,7 +20,9 @@ const router = createBrowserRouter(routes);
 
 createRoot(rootElement).render(
   <StrictMode>
-    <RouterProvider router={router} />
+    <AuthProvider>
+      <RouterProvider router={router} />
+    </AuthProvider>
     <UpdatePrompt />
   </StrictMode>,
 );

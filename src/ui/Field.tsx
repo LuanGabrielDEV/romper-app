@@ -68,8 +68,9 @@ const CONTROL =
 
 interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id' | 'className'> {
   label: string;
-  hint?: string;
-  error?: string;
+  hint?: string | undefined;
+  /** Mensagem de erro (sem culpa). undefined = sem erro; aceita vir direto do estado do formulário. */
+  error?: string | undefined;
 }
 
 /** Campo de texto (DS §3): rótulo real acima, dica ou erro ligados por aria-describedby. */
@@ -96,9 +97,9 @@ interface TextAreaProps extends Omit<
 > {
   label: string;
   /** Complemento discreto do rótulo ("só você lê"). */
-  labelNote?: string;
-  hint?: string;
-  error?: string;
+  labelNote?: string | undefined;
+  hint?: string | undefined;
+  error?: string | undefined;
 }
 
 export function TextArea({
