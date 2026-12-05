@@ -12,6 +12,12 @@ concurrency:
 permissions:
   contents: read
 
+# Configuração pública de mentira: o CI nunca fala com o Supabase real
+# (testes de navegador interceptam a rede). Passa na validação de src/lib/env.ts.
+env:
+  VITE_SUPABASE_URL: https://ci-placeholder.supabase.co
+  VITE_SUPABASE_ANON_KEY: sb_publishable_ci_placeholder_not_a_real_key
+
 jobs:
   web:
     name: lint · typecheck · test · build

@@ -49,6 +49,11 @@ export default defineConfig([
         { 'ts-ignore': true, 'ts-nocheck': true, 'ts-expect-error': 'allow-with-description' },
       ],
       '@typescript-eslint/consistent-type-imports': 'error',
+      // Mesma convenção do TypeScript (noUnusedParameters): prefixo _ = não usado de propósito
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_', caughtErrorsIgnorePattern: '^_' },
+      ],
       // Diário e dados pessoais nunca em log: console só warn/error (sem PII) fora de testes
       'no-console': ['error', { allow: ['warn', 'error'] }],
     },

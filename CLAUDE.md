@@ -95,6 +95,8 @@ node scripts/generate-icons.mjs   # regera os ícones do PWA a partir dos tokens
 - Testes do Playwright têm `tsconfig.e2e.json` próprio (Node + DOM), porque `page.evaluate` roda no navegador.
 - Regra `react-hooks` (React Compiler): nada de mutar variável dentro do render; extraia para uma função pura.
 - `/dev/ui` (galeria) só existe em `npm run dev`; em produção o código some do build.
+- **Supabase no frontend:** sempre `getSupabase()` (`src/lib/supabase.ts`), criado sob demanda; configuração só por `getEnv()` (Zod). O CI usa valores de mentira e nunca fala com o Supabase real; testes de navegador interceptam a rede.
+- Versões novas: prefira releases com ≥ 2 semanas. Após `npm install`, rode `npm audit` e investigue qualquer alta/crítica antes de seguir.
 - **Service Worker:** tsconfig próprio (`tsconfig.sw.json`, lib WebWorker). Precache só `js, css, html, woff2` + ícones do manifest (sem `.woff`, `.map`, `latin-ext`); conferir a lista em `dist/service-worker.js` (formato `"url":"…"`).
 - `npm audit`: 4 vulnerabilidades **moderadas** em `glob`/`minimatch` via `workbox-build`, que só roda no build. Aceitas até o workbox atualizar (o critério da S5-05 é nenhuma alta ou crítica).
 - No `tsconfig.app.json`, `noPropertyAccessFromIndexSignature` exige `obj['chave']`; nos configs de Node (`tsconfig.node.json`) vale a notação com ponto. O lint segue o tsconfig de cada arquivo.

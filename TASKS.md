@@ -10,9 +10,9 @@
 | Campo | Valor |
 |---|---|
 | **Sprint** | S1 · Base (27/11 → 03/12) |
-| **Concluído** | Planejamento (Etapas 1–4 + Revisão 1 do design) · **S1-01** scaffold · **S1-02** CI · **S1-03** Tailwind/fontes/tokens · **S1-04** PWA · **S1-05** schema no Supabase (5 migrations, 60 cenários SQL) · tipos do banco gerados (parte da S1-07) |
+| **Concluído** | Planejamento (Etapas 1–4 + Revisão 1 do design) · **S1-01** scaffold · **S1-02** CI · **S1-03** Tailwind/fontes/tokens · **S1-04** PWA · **S1-05** schema no Supabase (5 migrations, 60 cenários SQL) · **S1-07** cliente Supabase + env (Zod) (05/12) |
 | **Em andamento** | **S1-06** seed: verificado localmente (S01–S09); falta `npm run db:seed` no Supabase |
-| **Próxima tarefa** | **S1-07** cliente Supabase + env (Zod) → depois S1-08 a S1-14 |
+| **Próxima tarefa** | **S1-08** domínio: `TodayStatus` + erros de domínio |
 | **Bloqueios ativos** | Token do Supabase: revogar o colado no chat e salvar um novo como *Network secret* de `api.supabase.com` no ambiente `romper-app` (`docs/ops/supabase.md`) · Região do projeto de produção (`sa-east-1` recomendada) · P6 (confirmar beta) até 05/12 |
 | **Decisões recentes** | D-08, D-10, D-11 (SPECS §4) · React 19 / TS 6 / ESLint 9 / Tailwind 4.3.5 (CLAUDE.md) |
 | **Última sessão** | 27/11/2026 · encerrada a pedido; tudo commitado na branch `claude/romper-por-dentro-setup-2c2kat` |
@@ -116,7 +116,7 @@ Legenda: **Arquivos** · **Fazer** · **Aceite** (verificável) · **Depende de*
   - `select count(*) from track_days` = 13.
 - **Depende de:** S1-05
 
-#### [ ] S1-07 · Tipos gerados, cliente Supabase e variáveis de ambiente
+#### [x] S1-07 · Tipos gerados, cliente Supabase e variáveis de ambiente
 - **Arquivos:** `src/domain/database.types.ts` (gerado), `src/lib/supabase.ts`, `src/lib/env.ts`
 - **Fazer:**
   - `npm run db:types` (`supabase gen types typescript --linked > src/domain/database.types.ts`);
