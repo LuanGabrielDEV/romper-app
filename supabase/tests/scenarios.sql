@@ -72,9 +72,20 @@ begin
   raise notice 'T11 áudio a 55%% não conclui a etapa: %', (r ->> 'audio_completed') = 'false';
   r := record_audio_progress(v_day, 144);
   raise notice 'T12 áudio a 80%% conclui a etapa: %', (r ->> 'audio_completed') = 'true';
-  insert into journal_entries (kind, track_day_id, body) values ('reflection_answer', v_day, 'Minha resposta');
+  -- Exatamente como o app grava (S1-13): upsert em (user_id, client_id), como usuária comum
+  insert into journal_entries (user_id, client_id, kind, track_day_id, body)
+  values (auth.uid(), '0000c113-0000-4000-8000-000000000001', 'reflection_answer', v_day, 'Rascunho')
+  on conflict (user_id, client_id) do update set body = excluded.body;
   raise notice 'T12b responder a pergunta não marca a atividade (D-08): %',
     (get_today() ->> 'question_answered') = 'true' and (get_today() ->> 'activity_done') = 'false';
+  -- Reenviar (rede instável) ou editar com o mesmo client_id atualiza a MESMA resposta
+  insert into journal_entries (user_id, client_id, kind, track_day_id, body)
+  values (auth.uid(), '0000c113-0000-4000-8000-000000000001', 'reflection_answer', v_day, 'Minha resposta')
+  on conflict (user_id, client_id) do update set body = excluded.body;
+  raise notice 'T58 upsert do app com o mesmo client_id edita a mesma resposta: %',
+    (select count(*) = 1 and min(body) = 'Minha resposta' from journal_entries
+      where kind = 'reflection_answer' and track_day_id = v_day)
+    and (get_today() ->> 'question_answered') = 'true';
   r := mark_activity_done(v_day);
   raise notice 'T13 conclui e libera o dia 2 na hora, com aviso de ritmo: %',
     (r ->> 'day_completed') = 'true' and (r ->> 'day_number') = '2' and (r ->> 'status') = 'available' and (r ->> 'pace_hint') = 'true';

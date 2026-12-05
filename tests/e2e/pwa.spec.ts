@@ -55,7 +55,7 @@ test.describe('PWA', () => {
 
     await context.setOffline(true);
     await page.reload();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hoje');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/, Ana$/);
     await context.setOffline(false);
   });
 });

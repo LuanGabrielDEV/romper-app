@@ -21,6 +21,9 @@ export function getSupabase(): AppSupabaseClient {
         detectSessionInUrl: true,
         flowType: 'pkce',
       },
+      // Uma só camada de repetição: a do TanStack Query (shouldRetry, pausa sem internet).
+      // A repetição embutida do PostgREST se somava a ela e, offline, segurava a tela por segundos.
+      db: { retry: false },
     });
   }
   return client;

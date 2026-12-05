@@ -52,6 +52,26 @@ export function RequireConsent() {
     };
   }, [key]);
 
+  // Internet de volta: confere de novo EM SILÊNCIO (a tela aberta não é desmontada). Só muda
+  // algo se houver aceite pendente; falha aqui não bloqueia, a próxima abertura confere.
+  const passed = gate.status === 'ok';
+  useEffect(() => {
+    if (!passed) return undefined;
+    let active = true;
+    function recheck() {
+      fetchConsentStatus()
+        .then((status) => {
+          if (active && status.pending.length > 0) setResult({ key, gate: { status: 'pending' } });
+        })
+        .catch(() => undefined);
+    }
+    window.addEventListener('online', recheck);
+    return () => {
+      active = false;
+      window.removeEventListener('online', recheck);
+    };
+  }, [passed, key]);
+
   switch (gate.status) {
     case 'checking':
       return (

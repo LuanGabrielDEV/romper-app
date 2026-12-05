@@ -10,12 +10,12 @@
 | Campo | Valor |
 |---|---|
 | **Sprint** | S1 · Base (27/11 → 03/12) |
-| **Concluído** | Planejamento (Etapas 1–4 + Revisão 1 do design) · **S1-01** scaffold · **S1-02** CI · **S1-03** Tailwind/fontes/tokens · **S1-04** PWA · **S1-05** schema no Supabase (5 migrations, 60 cenários SQL) · **S1-07** cliente Supabase + env (Zod) · **S1-08** domínio + erros · **S1-09** rotas + barra inferior · **S1-10** componentes base · **S1-11** conta + consentimento · **S1-12** dados + cache por usuária (05/12) |
+| **Concluído** | Planejamento (Etapas 1–4 + Revisão 1 do design) · **S1-01** scaffold · **S1-02** CI · **S1-03** Tailwind/fontes/tokens · **S1-04** PWA · **S1-05** schema no Supabase (5 migrations, 60 cenários SQL) · **S1-07** cliente Supabase + env (Zod) · **S1-08** domínio + erros · **S1-09** rotas + barra inferior · **S1-10** componentes base · **S1-11** conta + consentimento · **S1-12** dados + cache por usuária · **S1-13** tela Hoje v0 + prova offline/logout no navegador (05/12) |
 | **Em andamento** | **S1-06** seed: verificado localmente (S01–S09); falta `npm run db:seed` no Supabase · **migration `20261205000000`** (visitante lê versões legais, para o cadastro) aplicada só localmente: falta `npm run db:push` |
-| **Próxima tarefa** | **S1-13** tela Hoje v0 (prova também o offline e o logout da S1-12 no navegador) |
+| **Próxima tarefa** | **S1-14** deploy de preview (Vercel): **precisa do OK da cliente/usuário antes de publicar** (URL pública). Enquanto isso, a S2-01 (avaliação inicial) pode começar: a rota `/onboarding` já existe como provisória |
 | **Bloqueios ativos** | Token do Supabase: revogar o colado no chat e salvar um novo como *Network secret* de `api.supabase.com` no ambiente `romper-app` (`docs/ops/supabase.md`) · Região do projeto de produção (`sa-east-1` recomendada) · P6 (confirmar beta) até 05/12 |
 | **Decisões recentes** | D-08, D-10, D-11 (SPECS §4) · React 19 / TS 6 / ESLint 9 / Tailwind 4.3.5 (CLAUDE.md) |
-| **Última sessão** | 27/11/2026 · encerrada a pedido; tudo commitado na branch `claude/romper-por-dentro-setup-2c2kat` |
+| **Última sessão** | 05/12/2026 · S1-13 concluída e enviada na branch `claude/romper-por-dentro-setup-2c2kat` |
 ---
 
 ## 1. Como executar cada tarefa (loop GSD)
@@ -190,7 +190,7 @@ Legenda: **Arquivos** · **Fazer** · **Aceite** (verificável) · **Depende de*
   - após logout, o IndexedDB fica sem queries.
 - **Depende de:** S1-08, S1-11
 
-#### [ ] S1-13 · Tela Hoje v0 (ponta a ponta, sem player avançado)
+#### [x] S1-13 · Tela Hoje v0 (ponta a ponta, sem player avançado)
 - **Arquivos:** `src/features/today/{TodayScreen,DayHeader,QuestionCard,ActivityCard,PaceHint}.tsx`
 - **Fazer:**
   - layout DS §4.1 (saudação, card de progresso com anel, card do áudio `tone-olive`, pergunta `tone-sand`, atividade `tone-clay`) com `<audio>` nativo provisório que chama `record_audio_progress` a cada 15 s e no fim;
@@ -203,6 +203,7 @@ Legenda: **Arquivos** · **Fazer** · **Aceite** (verificável) · **Depende de*
   - conclui o dia 1 pela interface → aparece o dia 2 com `pace_hint`;
   - responder **não** marca a atividade;
   - screenshot em 390×844.
+- **Feito (05/12):** `today.spec.ts` roda com o Supabase **simulado na rede** (o CI nunca fala com o banco real); o mesmo fluxo contra o banco de verdade está nos cenários T11–T13 e **T58** (upsert da resposta com `client_id`, como o app faz). Prints e contraste AA da tela real em `today.spec.ts` (dia, pergunta, celebração, aguardando). Rodar com a usuária do seed no dev fica para depois do `db:seed` remoto.
 - **Depende de:** S1-06, S1-12, S1-10
 
 #### [ ] S1-14 · Deploy de preview

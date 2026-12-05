@@ -16,7 +16,17 @@ vi.mock('../features/auth/api', () => ({
   acceptConsents: vi.fn(),
 }));
 
-const SIGNED_IN: AuthState = { status: 'signed_in', userId: 'u-1', email: 'ana@teste.local' };
+// A tela Hoje tem testes próprios (TodayPage.test.tsx); aqui só importa o roteamento
+vi.mock('../features/today/TodayPage', () => ({
+  TodayPage: () => <h1>Hoje</h1>,
+}));
+
+const SIGNED_IN: AuthState = {
+  status: 'signed_in',
+  userId: 'u-1',
+  email: 'ana@teste.local',
+  displayName: null,
+};
 
 function renderAt(path: string, auth: AuthState = SIGNED_IN) {
   const router = createMemoryRouter(routes, { initialEntries: [path] });
@@ -120,6 +130,31 @@ describe('proteção das telas (S1-11)', () => {
     fetchConsentStatus.mockRejectedValue(new TypeError('Failed to fetch'));
     renderAt('/hoje');
     expect(await screen.findByRole('heading', { level: 1, name: 'Hoje' })).toBeInTheDocument();
+  });
+
+  it('quando a internet volta, confere o aceite de novo sem desmontar a tela', async () => {
+    fetchConsentStatus.mockRejectedValue(new TypeError('Failed to fetch'));
+    const router = renderAt('/hoje');
+    const heading = await screen.findByRole('heading', { level: 1, name: 'Hoje' });
+
+    // Conexão de volta, aceite em dia: a tela continua a mesma (sem esqueleto no meio)
+    fetchConsentStatus.mockResolvedValue({ versions: { terms: 'v1', privacy: 'v1' }, pending: [] });
+    window.dispatchEvent(new Event('online'));
+    await vi.waitFor(() => {
+      expect(fetchConsentStatus).toHaveBeenCalledTimes(2);
+    });
+    expect(screen.queryByRole('status', { name: 'Abrindo seu espaço' })).not.toBeInTheDocument();
+    expect(heading).toBeInTheDocument();
+
+    // Termos novos publicados enquanto ela estava offline: leva para o aceite
+    fetchConsentStatus.mockResolvedValue({
+      versions: { terms: 'v2', privacy: 'v1' },
+      pending: ['terms'],
+    });
+    window.dispatchEvent(new Event('online'));
+    await vi.waitFor(() => {
+      expect(router.state.location.pathname).toBe('/consentimento');
+    });
   });
 
   it('outro erro na verificação mostra mensagem acolhedora e "Tentar de novo"', async () => {

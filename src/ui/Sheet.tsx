@@ -6,7 +6,8 @@ import { useModalDialog } from './useModalDialog';
 interface SheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  title: string;
+  /** Texto do título; aceita marcação (ex.: destaque `.accent` na celebração). */
+  title: ReactNode;
   children: ReactNode;
 }
 

@@ -5,7 +5,7 @@ import { useState, type ReactNode } from 'react';
 import { ArchFrame } from '../../ui/ArchFrame';
 import { Banner } from '../../ui/Banner';
 import { BarChart } from '../../ui/BarChart';
-import { Button } from '../../ui/Button';
+import { Button, ButtonLink } from '../../ui/Button';
 import { Card } from '../../ui/Card';
 import { Dialog } from '../../ui/Dialog';
 import { EmptyState } from '../../ui/EmptyState';
@@ -61,6 +61,9 @@ export function ComponentsGallery() {
           <Button fullWidth disabled>
             Continuar
           </Button>
+          <ButtonLink to="/diario" variant="secondary" size="md">
+            Abrir meu diário
+          </ButtonLink>
           <Button variant="danger" size="md">
             Excluir minha conta e meus dados
           </Button>

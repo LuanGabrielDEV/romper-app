@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 interface ClientOptions {
   auth: Record<string, unknown>;
+  db?: Record<string, unknown>;
 }
 const createClient = vi.fn((_url: string, _key: string, _options: ClientOptions) => ({
   marker: 'cliente',
@@ -34,6 +35,13 @@ describe('getSupabase', () => {
       autoRefreshToken: true,
       flowType: 'pkce',
     });
+  });
+
+  it('desliga a repetição automática do PostgREST: quem repete é o TanStack Query', async () => {
+    // Duas camadas de repetição se multiplicam e, sem internet, seguravam a tela vários segundos
+    const { getSupabase } = await import('./supabase');
+    getSupabase();
+    expect(createClient.mock.calls[0]?.[2].db).toEqual({ retry: false });
   });
 
   it('não cria o cliente só por importar o módulo (o app abre mesmo offline e sem configuração)', async () => {

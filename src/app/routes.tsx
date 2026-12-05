@@ -9,6 +9,7 @@ import { SignInPage } from '../features/auth/SignInPage';
 import { SignUpPage } from '../features/auth/SignUpPage';
 import { EvolutionPage } from '../features/evolution/EvolutionPage';
 import { JournalPage } from '../features/journal/JournalPage';
+import { OnboardingPage } from '../features/onboarding/OnboardingPage';
 import { SettingsPage } from '../features/settings/SettingsPage';
 import { TodayPage } from '../features/today/TodayPage';
 import { TracksPage } from '../features/tracks/TracksPage';
@@ -47,6 +48,7 @@ export const routes: RouteObject[] = [
             element: <RequireConsent />,
             children: [
               { path: 'hoje', element: <TodayPage /> },
+              { path: 'onboarding', element: <OnboardingPage /> },
               { path: 'trilhas', element: <TracksPage /> },
               { path: 'diario', element: <JournalPage /> },
               { path: 'evolucao', element: <EvolutionPage /> },

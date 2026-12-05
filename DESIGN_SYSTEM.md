@@ -295,6 +295,7 @@ Todo componente interativo cobre: **padrão · hover · foco visível · pressio
 | **Botão principal** | `h-14 w-full rounded-pill bg-action text-on-action font-bold text-md pressable focus-ring` | hover `bg-action-hover` · pressionado `bg-action-pressed` · carregando: spinner + texto mantido ("Salvando…") e `aria-busy` · desabilitado: evite; prefira explicar o que falta. **Uma ação principal por tela** (pílula terracota, play ou FAB oliva). |
 | **Botão secundário** | `h-11 rounded-pill border border-control text-ink font-bold text-base` | hover `bg-secondary-hover`. Ações alternativas ("Tenho um código do evento"). |
 | **Link de texto** | `text-link font-bold underline underline-offset-4 decoration-hairline` | hover `text-link-hover`. Área de toque com `tap` quando estiver isolado. |
+| **Link com cara de botão** | `<ButtonLink to=… variant="primary|secondary">`: mesmas classes da pílula | Quando a ação principal de um estado **leva a outra tela** ("Abrir meu diário", "Começar minha avaliação"). É `<a>`: o leitor de tela anuncia "link". |
 | **Botão destrutivo** | `bg-danger text-on-danger` (pílula) | Só em diálogo de confirmação, nunca na tela principal. |
 | **Botão de ícone** | `tap rounded-pill grid place-items-center text-ink hover:bg-sunken` | Sempre com `aria-label`. |
 | **Card tonal** | `<Card tone="card | sand | clay | olive | terra">` → `tone-* rounded-lg p-5` (+ `shadow-raised` só no `card`) | Card inteiro clicável quando leva a outra tela (`<a>`/`<button>` envolvendo, foco no card todo). Sem card dentro de card. Papéis fixos em §1. |
@@ -314,7 +315,7 @@ Todo componente interativo cobre: **padrão · hover · foco visível · pressio
 | **Indicador de etapas** | círculo `size-6`: feito `bg-done` + `Check` · atual `border-2 border-today-solid` · pendente `border border-control` | Texto ao lado de cada círculo. |
 | **Faixa de aviso** | `rounded-lg p-4 text-sm` em `bg-info-soft text-info` / `bg-warning-soft text-warning` / `bg-success-soft text-success` / `bg-error-soft text-error` | Com ícone. Não bloqueia. `aria-live="polite"`. |
 | **Banda oliva** | `rounded-lg bg-inverse text-on-inverse p-4`, destaque `text-on-inverse-accent font-display italic` | Privacidade e celebração. |
-| **Sheet** | de baixo para cima, `rounded-t-xl bg-canvas shadow-overlay pb-safe`, véu `bg-overlay` | Fecha com arrastar, `Esc` e botão "Fechar". Foco preso dentro. |
+| **Sheet** | de baixo para cima, `rounded-t-xl bg-canvas shadow-overlay pb-safe`, véu `bg-overlay` | Fecha com arrastar, `Esc` e botão "Fechar". Foco preso dentro. O título aceita marcação (`.accent` só na celebração). |
 | **Diálogo** | `rounded-xl bg-canvas shadow-modal p-6 max-w-app` | Para ações irreversíveis. Botão destrutivo + "Manter minha conta". |
 | **Skeleton** | blocos `bg-sunken rounded-md` com pulso de opacidade (sem shimmer) | Some com reduced-motion. |
 | **Estado vazio** | `kicker` + título `text-2xl` + 1 frase + 1 ação | Sempre convida ("Escreva a primeira página do seu diário"). |

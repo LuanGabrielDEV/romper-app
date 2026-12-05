@@ -32,7 +32,9 @@ function tree(auth: AuthState) {
 
 describe('AppProviders: cache por usuária', () => {
   it('ao sair, limpa o cache em memória e apaga o cache persistido da usuária', async () => {
-    const { rerender } = render(tree({ status: 'signed_in', userId: 'u-9', email: null }));
+    const { rerender } = render(
+      tree({ status: 'signed_in', userId: 'u-9', email: null, displayName: null }),
+    );
     client?.setQueryData(['today', 'u-9'], { status: 'needs_assessment' });
     await set(cacheKey('u-9'), '{"dados":"da u-9"}');
 
@@ -45,9 +47,11 @@ describe('AppProviders: cache por usuária', () => {
   });
 
   it('troca de conta no mesmo aparelho também limpa', async () => {
-    const { rerender } = render(tree({ status: 'signed_in', userId: 'u-a', email: null }));
+    const { rerender } = render(
+      tree({ status: 'signed_in', userId: 'u-a', email: null, displayName: null }),
+    );
     client?.setQueryData(['today', 'u-a'], { status: 'needs_assessment' });
-    rerender(tree({ status: 'signed_in', userId: 'u-b', email: null }));
+    rerender(tree({ status: 'signed_in', userId: 'u-b', email: null, displayName: null }));
     await waitFor(() => {
       expect(client?.getQueryData(['today', 'u-a'])).toBeUndefined();
     });

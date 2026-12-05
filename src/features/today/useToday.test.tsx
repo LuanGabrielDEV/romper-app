@@ -27,7 +27,12 @@ function wrapper(
   };
 }
 
-const SIGNED_IN: AuthState = { status: 'signed_in', userId: 'u-1', email: 'ana@teste.local' };
+const SIGNED_IN: AuthState = {
+  status: 'signed_in',
+  userId: 'u-1',
+  email: 'ana@teste.local',
+  displayName: null,
+};
 
 beforeEach(() => {
   rpc.mockReset();

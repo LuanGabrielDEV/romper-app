@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import type { Page, Request, Route } from '@playwright/test';
 
 /**
@@ -22,6 +23,44 @@ export interface MockOptions {
   confirmEmail?: boolean;
   consents?: ConsentRow[];
   versions?: { terms: string; privacy: string };
+  /** Jornada simulada da tela Hoje (padrão: dia 1 disponível, nada feito). */
+  journey?: Partial<JourneyState>;
+}
+
+/** Dias da trilha simulada. Áudio de 20 s (arquivo real do seed): ouvido a partir de 16 s (80%). */
+export const TRACK = {
+  id: '11111111-1111-4111-8111-111111111111',
+  title: 'Reconhecer',
+  plannedDays: 21,
+};
+export const DAYS = [
+  {
+    id: '22222222-2222-4222-8222-222222222201',
+    number: 1,
+    title: 'O primeiro olhar',
+    question: 'O que você percebeu em você hoje?',
+    activityTitle: 'Carta para você',
+    instructions: 'Escreva três linhas para a mulher que você está se tornando.',
+    minutes: 8,
+    audioSeconds: 20,
+  },
+  {
+    id: '22222222-2222-4222-8222-222222222202',
+    number: 2,
+    title: 'O que pesa',
+    question: 'O que você carrega que não é seu?',
+    activityTitle: 'A mochila',
+    instructions: 'Liste três pesos que você aceita soltar esta semana.',
+    minutes: 10,
+    audioSeconds: 20,
+  },
+] as const;
+
+export interface JourneyState {
+  /** Índice em DAYS do dia atual (>= DAYS.length = aguardando conteúdo). */
+  current: number;
+  steps: { audio: boolean; question: boolean; activity: boolean };
+  completedToday: number;
 }
 
 export interface MockState {
@@ -29,6 +68,81 @@ export interface MockState {
   consentInserts: Record<string, unknown>[];
   resets: string[];
   logouts: number;
+  journey: JourneyState;
+  audioReports: number[];
+  activityCalls: number;
+  answers: Record<string, unknown>[];
+  /** true = toda chamada ao Supabase falha como sem internet (o app depende do cache). */
+  offline: boolean;
+}
+
+const AUDIO_FILE = readFileSync(
+  new URL('../../../supabase/seed-assets/audio-ficticio-01.mp3', import.meta.url),
+);
+
+function todayRow(journey: JourneyState) {
+  const day = DAYS[journey.current];
+  if (!day) {
+    return {
+      status: 'waiting_content',
+      track_id: TRACK.id,
+      completed_today: journey.completedToday,
+    };
+  }
+  return {
+    status: 'available',
+    track_id: TRACK.id,
+    track_day_id: day.id,
+    day_number: day.number,
+    title: day.title,
+    available_from: '2026-12-05T07:00:00.000+00:00',
+    publish_at: null,
+    granted_free: true,
+    audio_completed: journey.steps.audio,
+    question_answered: journey.steps.question,
+    activity_done: journey.steps.activity,
+    completed_today: journey.completedToday,
+    pace_hint: journey.completedToday >= 1,
+  };
+}
+
+/** Espelho de private.try_complete_day: as 3 etapas feitas concluem o dia e abrem o próximo. */
+function tryComplete(journey: JourneyState): boolean {
+  const { audio, question, activity } = journey.steps;
+  if (!(audio && question && activity)) return false;
+  journey.current += 1;
+  journey.completedToday += 1;
+  journey.steps = { audio: false, question: false, activity: false };
+  return true;
+}
+
+/** Arquivo de áudio com suporte a Range (206), como o Storage real: sem isso não dá para buscar. */
+function serveAudio(route: Route, request: Request) {
+  const total = AUDIO_FILE.length;
+  const match = /bytes=(\d+)-(\d*)/.exec(request.headers().range ?? '');
+  if (!match) {
+    return route.fulfill({
+      status: 200,
+      headers: { 'content-type': 'audio/mpeg', 'accept-ranges': 'bytes' },
+      body: AUDIO_FILE,
+    });
+  }
+  const start = Number(match[1]);
+  const end = match[2] ? Math.min(Number(match[2]), total - 1) : total - 1;
+  return route.fulfill({
+    status: 206,
+    headers: {
+      'content-type': 'audio/mpeg',
+      'accept-ranges': 'bytes',
+      'content-range': `bytes ${String(start)}-${String(end)}/${String(total)}`,
+    },
+    body: AUDIO_FILE.subarray(start, end + 1),
+  });
+}
+
+function eqParam(url: URL, column: string): string | null {
+  const value = url.searchParams.get(column);
+  return value?.startsWith('eq.') ? value.slice(3) : null;
 }
 
 const USER = {
@@ -86,7 +200,22 @@ function text(body: Record<string, unknown> | null | undefined, field: string): 
 }
 
 export async function mockSupabase(page: Page, options: MockOptions = {}): Promise<MockState> {
-  const state: MockState = { signups: [], consentInserts: [], resets: [], logouts: 0 };
+  const state: MockState = {
+    signups: [],
+    consentInserts: [],
+    resets: [],
+    logouts: 0,
+    journey: {
+      current: 0,
+      steps: { audio: false, question: false, activity: false },
+      completedToday: 0,
+      ...options.journey,
+    },
+    audioReports: [],
+    activityCalls: 0,
+    answers: [],
+    offline: false,
+  };
   const consents: ConsentRow[] = [...(options.consents ?? acceptedConsents())];
   const versions = options.versions ?? VERSIONS;
   const password = options.password ?? 'senha-correta-123';
@@ -95,6 +224,7 @@ export async function mockSupabase(page: Page, options: MockOptions = {}): Promi
     const request = route.request();
     const url = new URL(request.url());
     const path = url.pathname;
+    if (state.offline) return route.abort('internetdisconnected');
     const body = request.postDataJSON() as Record<string, unknown> | null;
 
     if (path === '/auth/v1/token' && url.searchParams.get('grant_type') === 'password') {
@@ -149,6 +279,71 @@ export async function mockSupabase(page: Page, options: MockOptions = {}): Promi
       }
       return json(route, 200, consents);
     }
+
+    // Tela Hoje
+    const journey = state.journey;
+    if (path === '/rest/v1/rpc/get_today') return json(route, 200, todayRow(journey));
+    if (path === '/rest/v1/rpc/record_audio_progress') {
+      const position = Number(body?.p_position_seconds);
+      state.audioReports.push(position);
+      const day = DAYS[journey.current];
+      if (day && position >= Math.ceil(day.audioSeconds * 0.8)) journey.steps.audio = true;
+      const done = tryComplete(journey);
+      return json(route, 200, { day_completed: done, ...todayRow(journey) });
+    }
+    if (path === '/rest/v1/rpc/mark_activity_done') {
+      state.activityCalls += 1;
+      journey.steps.activity = true;
+      const done = tryComplete(journey);
+      return json(route, 200, { day_completed: done, ...todayRow(journey) });
+    }
+    if (path === '/rest/v1/tracks') {
+      const row = { title: TRACK.title, planned_days: TRACK.plannedDays };
+      return json(route, 200, wantsObject(request) ? row : [row]);
+    }
+    if (path === '/rest/v1/day_contents') {
+      const day = DAYS.find((d) => d.id === eqParam(url, 'track_day_id'));
+      if (!day) return json(route, 406, { code: 'PGRST116', message: 'no rows' });
+      const row = {
+        audio_path: `seed/reconhecer-dia-0${String(day.number)}.mp3`,
+        audio_duration_seconds: day.audioSeconds,
+        reflection_question: day.question,
+        activity_title: day.activityTitle,
+        activity_instructions: day.instructions,
+        activity_minutes: day.minutes,
+      };
+      return json(route, 200, wantsObject(request) ? row : [row]);
+    }
+    if (path === '/rest/v1/journal_entries') {
+      if (request.method() === 'POST') {
+        const row = body ?? {};
+        state.answers.push(row);
+        if (row.kind === 'reflection_answer') {
+          journey.steps.question = true;
+          tryComplete(journey);
+        }
+        return route.fulfill({ status: 201 });
+      }
+      const dayId = eqParam(url, 'track_day_id');
+      const rows = state.answers
+        .filter((a) => a.track_day_id === dayId)
+        .map((a) => ({ client_id: a.client_id, body: a.body }));
+      if (wantsObject(request)) {
+        const [row] = rows;
+        return row
+          ? json(route, 200, row)
+          : json(route, 406, { code: 'PGRST116', message: 'no rows' });
+      }
+      return json(route, 200, rows);
+    }
+    if (path.startsWith('/storage/v1/object/sign/audios/')) {
+      if (request.method() === 'POST') {
+        const object = path.slice('/storage/v1/object/sign/audios/'.length);
+        return json(route, 200, { signedURL: `/object/sign/audios/${object}?token=e2e` });
+      }
+      return serveAudio(route, request);
+    }
+
     return json(route, 404, { message: `sem simulação para ${request.method()} ${path}` });
   });
   return state;

@@ -1,7 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { axeViolations } from '../test/axe';
-import { Button } from './Button';
+import { MemoryRouter } from 'react-router';
+import { Button, ButtonLink } from './Button';
 
 describe('Button', () => {
   it('é type="button" por padrão (não envia formulário sem querer)', () => {
@@ -65,5 +66,32 @@ describe('Button', () => {
     );
     expect(screen.getByRole('button', { name: 'Pequeno' }).className).toContain('h-11');
     expect(screen.getByRole('button', { name: 'Grande' }).className).toContain('h-14');
+  });
+});
+
+describe('ButtonLink', () => {
+  it('é um link de verdade, com a pílula da marca', async () => {
+    const { container } = render(
+      <MemoryRouter>
+        <ButtonLink to="/diario">Abrir meu diário</ButtonLink>
+      </MemoryRouter>,
+    );
+    const link = screen.getByRole('link', { name: 'Abrir meu diário' });
+    expect(link).toHaveAttribute('href', '/diario');
+    expect(link.className).toContain('rounded-pill');
+    expect(link.className).toContain('bg-action');
+    expect(link.className).toContain('focus-ring');
+    expect(await axeViolations(container)).toEqual([]);
+  });
+
+  it('variante secundária usa o contorno', () => {
+    render(
+      <MemoryRouter>
+        <ButtonLink to="/trilhas" variant="secondary" size="md">
+          Rever minha trilha
+        </ButtonLink>
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('link').className).toContain('border-control');
   });
 });

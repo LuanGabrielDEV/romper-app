@@ -20,7 +20,10 @@ test.describe('navegação (S1-09, DS §4.6)', () => {
     ] as const) {
       await nav.getByRole('link', { name: label }).click();
       await expect(page).toHaveURL(new RegExp(`${path}$`));
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText(label);
+      // A tela Hoje abre com a saudação; as demais, com o nome da área
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+        label === 'Hoje' ? /, Ana$/ : label,
+      );
       await expect(nav.getByRole('link', { name: label })).toHaveAttribute('aria-current', 'page');
     }
   });

@@ -1,4 +1,5 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import { Link } from 'react-router';
 import { Spinner } from './Spinner';
 
 type Variant = 'primary' | 'secondary' | 'danger';
@@ -58,5 +59,34 @@ export function Button({
       {loading ? <Spinner /> : icon}
       <span>{loading && loadingLabel ? loadingLabel : children}</span>
     </button>
+  );
+}
+
+interface ButtonLinkProps {
+  to: string;
+  variant?: Exclude<Variant, 'danger'>;
+  size?: Size;
+  fullWidth?: boolean;
+  icon?: ReactNode;
+  children: ReactNode;
+}
+
+/** Navegação com cara de botão (ação principal de um estado que leva a outra tela). */
+export function ButtonLink({
+  to,
+  variant = 'primary',
+  size = 'lg',
+  fullWidth = false,
+  icon,
+  children,
+}: ButtonLinkProps) {
+  return (
+    <Link
+      to={to}
+      className={`pressable focus-ring inline-flex items-center justify-center gap-2 rounded-pill font-bold transition-colors duration-fast ${SIZE[size]} ${VARIANT[variant]} ${fullWidth ? 'w-full' : ''}`}
+    >
+      {icon}
+      <span>{children}</span>
+    </Link>
   );
 }

@@ -6,7 +6,7 @@ import { getSupabase } from '../../lib/supabase';
 import { useAuth } from '../auth/AuthContext';
 
 /** Busca get_today e valida ANTES de entrar no cache (resposta fora do contrato vira erro). */
-async function fetchTodayRaw(): Promise<unknown> {
+export async function fetchTodayRaw(): Promise<unknown> {
   const { data, error } = await getSupabase().rpc('get_today');
   if (error) throw toDomainError(error);
   parseToday(data);

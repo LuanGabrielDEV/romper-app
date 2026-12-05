@@ -28,4 +28,8 @@ export function createQueryClient(): QueryClient {
 export const queryKeys = {
   today: (userId: string) => ['today', userId] as const,
   entitlement: (userId: string) => ['entitlement', userId] as const,
+  track: (userId: string, trackId: string) => ['track', userId, trackId] as const,
+  dayContent: (userId: string, trackDayId: string) => ['day-content', userId, trackDayId] as const,
+  answer: (userId: string, trackDayId: string) => ['answer', userId, trackDayId] as const,
+  audioUrl: (userId: string, audioPath: string) => ['audio-url', userId, audioPath] as const,
 };
