@@ -37,6 +37,7 @@ npm run db:types       # regenera src/domain/database.types.ts pela Management A
 SEED_TEST_PASSWORD='…' npm run db:seed   # semeia SÓ o projeto de desenvolvimento (conteúdo, áudios, usuárias de teste)
 deno test supabase/functions
 node scripts/generate-icons.mjs   # regera os ícones do PWA a partir dos tokens
+npm run check:secrets  # antes de TODO commit: bloqueia token/chave real no diff em stage
 ```
 `db:test` exige Postgres 16 com as roles `anon`, `authenticated` e `service_role` (bypassrls).
 
