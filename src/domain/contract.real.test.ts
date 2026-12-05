@@ -1,16 +1,12 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parseEntitlement } from './entitlement';
 import { parseStepResult, parseToday } from './today';
+import respostas from './__fixtures__/rpc-respostas-reais.jsonl?raw';
 
 // Respostas REAIS do Postgres (migrations + seed), capturadas com psql. Garantem que os parsers
 // aceitam o formato verdadeiro (ex.: timestamps com microssegundos), não só exemplos escritos à mão.
 // Linhas: get_today (sem avaliação) · get_entitlement · start_track · record_audio_progress · get_entitlement
-const lines = readFileSync(
-  join(import.meta.dirname, '__fixtures__/rpc-respostas-reais.jsonl'),
-  'utf8',
-)
+const lines: unknown[] = respostas
   .trim()
   .split('\n')
   .map((line): unknown => JSON.parse(line));

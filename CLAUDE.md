@@ -37,6 +37,7 @@ npm run db:types       # regenera src/domain/database.types.ts pela Management A
 SEED_TEST_PASSWORD='…' npm run db:seed   # semeia SÓ o projeto de desenvolvimento (conteúdo, áudios, usuárias de teste)
 deno test supabase/functions
 node scripts/generate-icons.mjs   # regera os ícones do PWA a partir dos tokens
+npm run verify         # formatação + tipos + lint + testes + build, parando no 1º erro
 npm run check:secrets  # antes de TODO commit: bloqueia token/chave real no diff em stage
 ```
 `db:test` exige Postgres 16 com as roles `anon`, `authenticated` e `service_role` (bypassrls).
@@ -97,6 +98,9 @@ npm run check:secrets  # antes de TODO commit: bloqueia token/chave real no diff
 - Regra `react-hooks` (React Compiler): nada de mutar variável dentro do render; extraia para uma função pura.
 - `/dev/ui` (galeria) só existe em `npm run dev`; em produção o código some do build.
 - **Supabase no frontend:** sempre `getSupabase()` (`src/lib/supabase.ts`), criado sob demanda; configuração só por `getEnv()` (Zod). O CI usa valores de mentira e nunca fala com o Supabase real; testes de navegador interceptam a rede.
+- **Commit só depois de verificar, encadeado com `&&`** (nunca `;`): `npm run verify && npm run test:e2e && npm run db:test && npm run check:secrets && git commit`. Um `;` deixou passar um commit quebrado em 05/12.
+- Testes em `src/` rodam com tipos de navegador (sem Node): para ler arquivo de exemplo, use `import x from './arquivo?raw'`, não `node:fs`.
+- **Contrato com o banco:** respostas de RPC passam por `parseToday`/`parseEntitlement`/`parseContract` (Zod). Mudou uma RPC? Recapture `src/domain/__fixtures__/rpc-respostas-reais.jsonl` (psql no banco local com seed) e rode `contract.real.test.ts`. Timestamps do Postgres têm frações de segundo variáveis.
 - Versões novas: prefira releases com ≥ 2 semanas. Após `npm install`, rode `npm audit` e investigue qualquer alta/crítica antes de seguir.
 - **Service Worker:** tsconfig próprio (`tsconfig.sw.json`, lib WebWorker). Precache só `js, css, html, woff2` + ícones do manifest (sem `.woff`, `.map`, `latin-ext`); conferir a lista em `dist/service-worker.js` (formato `"url":"…"`).
 - `npm audit`: 4 vulnerabilidades **moderadas** em `glob`/`minimatch` via `workbox-build`, que só roda no build. Aceitas até o workbox atualizar (o critério da S5-05 é nenhuma alta ou crítica).
