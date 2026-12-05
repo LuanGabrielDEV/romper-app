@@ -8,6 +8,17 @@ import type { Page } from '@playwright/test';
  */
 export async function contrastFailures(page: Page): Promise<string[]> {
   await page.evaluate(() => document.fonts.ready);
+  // Mede o estado final: cor no meio de uma transição daria um falso resultado.
+  // Animações infinitas (esqueleto, spinner) nunca terminam e ficam de fora.
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every(
+        (animation) =>
+          animation.playState !== 'running' ||
+          animation.effect?.getTiming().iterations === Infinity,
+      ),
+  );
   return page.evaluate(() => {
     const parse = (c: string): number[] => (c.match(/[\d.]+/g) ?? []).map(Number);
     const luminance = (rgb: number[]): number => {

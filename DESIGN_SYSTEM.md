@@ -241,6 +241,7 @@ a,b='#9C4A2C','#FBF8F3'; print(round((max(l(a),l(b))+.05)/(min(l(a),l(b))+.05),2
 - [ ] Zoom de 200% sem cortar conteúdo. Nada de `maximum-scale=1` no viewport.
 - [ ] Rótulos reais em campos (não só placeholder); erros ligados com `aria-describedby`.
 - [ ] Anúncios de status com `aria-live="polite"` (salvo, sincronizado, dia concluído).
+- [ ] Fluxo em etapas (avaliação, sheets que trocam de conteúdo): ao trocar de etapa, o foco vai para o novo título (`<h1 tabIndex={-1}>`). Títulos focados por código não mostram anel (regra em `design-tokens.css`).
 - [ ] Idioma `lang="pt-BR"`; ícones decorativos com `aria-hidden`.
 
 ### 2.7 Ícones
@@ -309,6 +310,7 @@ Todo componente interativo cobre: **padrão · hover · foco visível · pressio
 | **Botão de criar (FAB)** | `size-14 rounded-pill tone-olive shadow-overlay`, ícone `Plus` | Só no Diário. `aria-label="Escrever no diário"`. Fica acima da barra inferior (`bottom` = nav + 16 px). |
 | **Moldura em arco** | externo `rounded-arch border border-frame p-2` → interno `rounded-arch bg-aurora px-6 pt-16 pb-6` | Só em boas-vindas, paywall e celebração. 1 por tela. |
 | **Tile de ícone** | `size-11 rounded-md bg-tile text-highlight grid place-items-center` | Decorativo: ícone com `aria-hidden`. |
+| **Escala (radiogroup)** | `<RadioScale>`: pílulas `h-14 rounded-pill border border-control font-bold tabular-nums` · escolhida: `border-2 border-today-solid bg-today-soft text-today` + `Check` | Padrão ARIA `radiogroup`: Tab entra só na escolhida, setas mudam a escolha (com volta nas pontas), Home/End. Nome do grupo = a pergunta; pontas com sentido ("1, Discordo totalmente"). Usada na avaliação (1–5) e na confiança (0–10). |
 | **Chip de filtro** | `h-11 px-4 rounded-pill border border-control text-sm` · ativo: `bg-today-soft text-today border-today-solid` | `aria-pressed`. |
 | **Campo / área de texto** | `rounded-lg border border-control bg-raised p-4 text-md text-body focus-ring` · rótulo `text-sm font-bold text-ink` acima | Erro: `border-error` + mensagem `text-error text-sm` com ícone. Contador opcional `text-xs text-muted`. |
 | **Barra de progresso** | trilho `h-1.5 rounded-pill bg-progress-track` (`bg-raised` sobre areia/argila) · preenchimento `bg-progress`, transição `ease-gentle` | `role="progressbar"` com `aria-valuetext`. Dentro de `tone-olive`/`terra` ajusta sozinha para creme. |

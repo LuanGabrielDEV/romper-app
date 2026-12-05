@@ -32,4 +32,7 @@ export const queryKeys = {
   dayContent: (userId: string, trackDayId: string) => ['day-content', userId, trackDayId] as const,
   answer: (userId: string, trackDayId: string) => ['answer', userId, trackDayId] as const,
   audioUrl: (userId: string, audioPath: string) => ['audio-url', userId, audioPath] as const,
+  onboarding: (userId: string) => ['onboarding', userId] as const,
+  questions: (userId: string) => ['assessment-questions', userId] as const,
+  tracks: (userId: string) => ['tracks', userId] as const,
 };

@@ -25,6 +25,76 @@ export interface MockOptions {
   versions?: { terms: string; privacy: string };
   /** Jornada simulada da tela Hoje (padrão: dia 1 disponível, nada feito). */
   journey?: Partial<JourneyState>;
+  /** Avaliação inicial (padrão: já fez e já está na trilha Reconhecer). */
+  onboarding?: Partial<OnboardingState>;
+}
+
+/** Trilhas do Método ROMPER, na ordem. A primeira é a da jornada simulada. */
+export const TRACKS = [
+  {
+    id: '11111111-1111-4111-8111-111111111111',
+    stage: 'reconhecer',
+    position: 1,
+    title: 'Reconhecer',
+  },
+  { id: '11111111-1111-4111-8111-111111111112', stage: 'romper', position: 2, title: 'Romper' },
+  {
+    id: '11111111-1111-4111-8111-111111111113',
+    stage: 'mudar_relacao',
+    position: 3,
+    title: 'Mudar a Relação',
+  },
+  {
+    id: '11111111-1111-4111-8111-111111111114',
+    stage: 'partir_acao',
+    position: 4,
+    title: 'Partir para a Ação',
+  },
+] as const;
+
+/** As 12 perguntas do seed (supabase/seed.sql), com etapa e nota invertida. */
+export const QUESTIONS = [
+  ['reconhecer', 'Consigo perceber com clareza o que estou sentindo no dia a dia.', false],
+  ['reconhecer', 'Sei identificar os padrões que se repetem na minha vida.', false],
+  ['reconhecer', 'Costumo ignorar os sinais de cansaço do meu corpo.', true],
+  ['romper', 'Consigo dizer não sem me sentir culpada por dias.', false],
+  ['romper', 'Já deixei para trás relações ou hábitos que me faziam mal.', false],
+  ['romper', 'Continuo em situações que me machucam por medo da mudança.', true],
+  ['mudar_relacao', 'Falo comigo mesma com gentileza quando erro.', false],
+  ['mudar_relacao', 'Consigo pedir o que preciso nas minhas relações.', false],
+  ['mudar_relacao', 'Ainda me cobro de um jeito que não cobraria de ninguém.', true],
+  ['partir_acao', 'Transformo o que decido em pequenas ações concretas.', false],
+  ['partir_acao', 'Tenho clareza do próximo passo que quero dar.', false],
+  ['partir_acao', 'Adio o que é importante para mim até "o momento certo".', true],
+].map(([stage, prompt, reverse], index) => ({
+  id: `a0000000-0000-4000-8000-0000000000${String(index + 1).padStart(2, '0')}`,
+  stage: String(stage),
+  prompt: String(prompt),
+  position: index + 1,
+  reverse: reverse === true,
+}));
+
+export const ATTEMPT_ID = 'c0000000-0000-4000-8000-000000000001';
+
+export interface OnboardingState {
+  /** Trilha em andamento (null = ainda na avaliação ou no resultado). */
+  currentTrackId: string | null;
+  recommendedStage: string | null;
+  answers: Record<string, number>;
+  confidence: number | null;
+}
+
+/** Espelho de finish_assessment: 1ª etapa (na ordem do método) abaixo de 0,60; senão a última. */
+function recommend(answers: Record<string, number>): string {
+  for (const track of TRACKS) {
+    const own = QUESTIONS.filter((q) => q.stage === track.stage);
+    const points = own.reduce((sum, q) => {
+      const value = answers[q.id] ?? 0;
+      return sum + (q.reverse ? 6 - value : value);
+    }, 0);
+    if (points / (own.length * 5) < 0.6) return track.stage;
+  }
+  return 'partir_acao';
 }
 
 /** Dias da trilha simulada. Áudio de 20 s (arquivo real do seed): ouvido a partir de 16 s (80%). */
@@ -74,6 +144,7 @@ export interface MockState {
   answers: Record<string, unknown>[];
   /** true = toda chamada ao Supabase falha como sem internet (o app depende do cache). */
   offline: boolean;
+  onboarding: OnboardingState;
 }
 
 const AUDIO_FILE = readFileSync(
@@ -215,6 +286,13 @@ export async function mockSupabase(page: Page, options: MockOptions = {}): Promi
     activityCalls: 0,
     answers: [],
     offline: false,
+    onboarding: {
+      currentTrackId: TRACK.id,
+      recommendedStage: 'reconhecer',
+      answers: {},
+      confidence: null,
+      ...options.onboarding,
+    },
   };
   const consents: ConsentRow[] = [...(options.consents ?? acceptedConsents())];
   const versions = options.versions ?? VERSIONS;
@@ -280,9 +358,56 @@ export async function mockSupabase(page: Page, options: MockOptions = {}): Promi
       return json(route, 200, consents);
     }
 
+    // Avaliação inicial e escolha da trilha
+    const onboarding = state.onboarding;
+    if (path === '/rest/v1/profiles') {
+      const row = {
+        recommended_stage: onboarding.recommendedStage,
+        current_track_id: onboarding.currentTrackId,
+      };
+      return json(route, 200, wantsObject(request) ? row : [row]);
+    }
+    if (path === '/rest/v1/assessment_questions') {
+      return json(
+        route,
+        200,
+        QUESTIONS.map(({ id, prompt, position }) => ({ id, prompt, position })),
+      );
+    }
+    if (path === '/rest/v1/rpc/start_assessment') return json(route, 200, ATTEMPT_ID);
+    if (path === '/rest/v1/assessment_answers') {
+      if (request.method() === 'POST') {
+        onboarding.answers[text(body, 'question_id')] = Number(body?.value);
+        return route.fulfill({ status: 201 });
+      }
+      return json(
+        route,
+        200,
+        Object.entries(onboarding.answers).map(([question_id, value]) => ({ question_id, value })),
+      );
+    }
+    if (path === '/rest/v1/rpc/finish_assessment') {
+      onboarding.confidence = Number(body?.p_confidence);
+      onboarding.recommendedStage = recommend(onboarding.answers);
+      const track = TRACKS.find((t) => t.stage === onboarding.recommendedStage);
+      return json(route, 200, {
+        recommended_stage: onboarding.recommendedStage,
+        recommended_track_id: track?.id,
+        stage_scores: {},
+      });
+    }
+    if (path === '/rest/v1/rpc/start_track') {
+      onboarding.currentTrackId = text(body, 'p_track_id');
+      return json(route, 200, todayRow(state.journey));
+    }
+
     // Tela Hoje
     const journey = state.journey;
-    if (path === '/rest/v1/rpc/get_today') return json(route, 200, todayRow(journey));
+    if (path === '/rest/v1/rpc/get_today') {
+      if (onboarding.currentTrackId === null)
+        return json(route, 200, { status: 'needs_assessment' });
+      return json(route, 200, todayRow(journey));
+    }
     if (path === '/rest/v1/rpc/record_audio_progress') {
       const position = Number(body?.p_position_seconds);
       state.audioReports.push(position);
@@ -298,8 +423,15 @@ export async function mockSupabase(page: Page, options: MockOptions = {}): Promi
       return json(route, 200, { day_completed: done, ...todayRow(journey) });
     }
     if (path === '/rest/v1/tracks') {
-      const row = { title: TRACK.title, planned_days: TRACK.plannedDays };
-      return json(route, 200, wantsObject(request) ? row : [row]);
+      // .single() = card de progresso da tela Hoje · lista = resultado da avaliação
+      if (wantsObject(request)) {
+        return json(route, 200, { title: TRACK.title, planned_days: TRACK.plannedDays });
+      }
+      return json(
+        route,
+        200,
+        TRACKS.map((t) => ({ ...t, subtitle: null })),
+      );
     }
     if (path === '/rest/v1/day_contents') {
       const day = DAYS.find((d) => d.id === eqParam(url, 'track_day_id'));

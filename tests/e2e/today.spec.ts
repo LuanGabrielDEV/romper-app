@@ -161,13 +161,20 @@ test.describe('tela Hoje · prints 390×844 e contraste AA', () => {
     await page.goto('/hoje');
     await expect(page.getByText('Áudio do dia · ouvido')).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
-    await page.screenshot({ path: testInfo.outputPath('hoje-dia-disponivel.png'), fullPage: true });
+    await page.screenshot({
+      path: testInfo.outputPath('hoje-dia-disponivel.png'),
+      fullPage: true,
+      animations: 'disabled',
+    });
     expect(await contrastFailures(page)).toEqual([]);
 
     await page.getByRole('button', { name: 'Responder' }).click();
     const pergunta = page.getByRole('dialog', { name: 'Pergunta do dia' });
     await pergunta.getByLabel(/Sua resposta/).fill('Percebi que eu me cobro demais.');
-    await page.screenshot({ path: testInfo.outputPath('hoje-pergunta.png') });
+    await page.screenshot({
+      path: testInfo.outputPath('hoje-pergunta.png'),
+      animations: 'disabled',
+    });
     expect(await contrastFailures(page)).toEqual([]);
     await pergunta.getByRole('button', { name: 'Salvar minha resposta' }).click();
     await expect(pergunta).toBeHidden();
@@ -178,7 +185,10 @@ test.describe('tela Hoje · prints 390×844 e contraste AA', () => {
       .getByRole('button', { name: 'Fiz a atividade' })
       .click();
     await expect(page.getByRole('dialog', { name: 'Mais um passo seu.' })).toBeVisible();
-    await page.screenshot({ path: testInfo.outputPath('hoje-celebracao.png') });
+    await page.screenshot({
+      path: testInfo.outputPath('hoje-celebracao.png'),
+      animations: 'disabled',
+    });
     expect(await contrastFailures(page)).toEqual([]);
   });
 
@@ -186,7 +196,10 @@ test.describe('tela Hoje · prints 390×844 e contraste AA', () => {
     await signedIn(page, { journey: { current: DAYS.length } });
     await page.goto('/hoje');
     await expect(page.getByRole('heading', { name: 'Um novo passo está chegando.' })).toBeVisible();
-    await page.screenshot({ path: testInfo.outputPath('hoje-aguardando.png') });
+    await page.screenshot({
+      path: testInfo.outputPath('hoje-aguardando.png'),
+      animations: 'disabled',
+    });
     expect(await contrastFailures(page)).toEqual([]);
   });
 });
