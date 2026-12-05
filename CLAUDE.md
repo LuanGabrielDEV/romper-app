@@ -97,6 +97,9 @@ npm run check:secrets  # antes de TODO commit: bloqueia token/chave real no diff
 - Testes do Playwright têm `tsconfig.e2e.json` próprio (Node + DOM), porque `page.evaluate` roda no navegador.
 - Regra `react-hooks` (React Compiler): nada de mutar variável dentro do render; extraia para uma função pura.
 - `/dev/ui` (galeria) só existe em `npm run dev`; em produção o código some do build.
+- **Componentes:** use `src/ui` (Button, Card `tone=`, Field, Sheet, Dialog…) antes de escrever markup novo. Acessibilidade nos testes de componente com `axeViolations()` (`src/test/axe.ts`); contraste e `<dialog>` real só no navegador (`ui-gallery`/`contrast` no projeto `galeria` do Playwright, servidor de dev).
+- **Sheet/Dialog** usam `<dialog>` nativo: montar = abrir. Ao fechar, `useModalDialog` devolve o foco a quem abriu. No Chromium o Tab passa pela interface do navegador (`body`) antes de voltar ao diálogo: é o comportamento nativo, não vazamento.
+- Animações padrão do Tailwind estão zeradas: use `animate-spin`, `animate-breathe` e `animate-rise` (definidas em `tailwind.css`).
 - **Rotas:** `react-router` 8 (`src/app/routes.tsx`). Telas da usuária dentro do `AppShell` (barra inferior conforme `isNavVisible`); `/admin` fica fora do shell e é `lazy` (não entra no pacote principal). Cada tela chama `useDocumentTitle`.
 - **Supabase no frontend:** sempre `getSupabase()` (`src/lib/supabase.ts`), criado sob demanda; configuração só por `getEnv()` (Zod). O CI usa valores de mentira e nunca fala com o Supabase real; testes de navegador interceptam a rede.
 - **Commit só depois de verificar, encadeado com `&&`** (nunca `;`): `npm run verify && npm run test:e2e && npm run db:test && npm run check:secrets && git commit`. Um `;` deixou passar um commit quebrado em 05/12.

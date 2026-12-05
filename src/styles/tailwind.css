@@ -177,6 +177,24 @@
 
   --animate-*: initial;
   --animate-rise: rise var(--duration-slow) var(--easing-out) both; /* animate-rise: entrada de blocos */
+  --animate-spin: spin 0.9s linear infinite; /* animate-spin: carregando do botão */
+  --animate-breathe: breathe 1.6s var(--easing-in-out) infinite; /* animate-breathe: skeleton calmo, sem shimmer */
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes breathe {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.55;
+    }
+  }
 
   @keyframes rise {
     from {

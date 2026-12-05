@@ -10,9 +10,9 @@
 | Campo | Valor |
 |---|---|
 | **Sprint** | S1 · Base (27/11 → 03/12) |
-| **Concluído** | Planejamento (Etapas 1–4 + Revisão 1 do design) · **S1-01** scaffold · **S1-02** CI · **S1-03** Tailwind/fontes/tokens · **S1-04** PWA · **S1-05** schema no Supabase (5 migrations, 60 cenários SQL) · **S1-07** cliente Supabase + env (Zod) · **S1-08** domínio + erros · **S1-09** rotas + barra inferior (05/12) |
+| **Concluído** | Planejamento (Etapas 1–4 + Revisão 1 do design) · **S1-01** scaffold · **S1-02** CI · **S1-03** Tailwind/fontes/tokens · **S1-04** PWA · **S1-05** schema no Supabase (5 migrations, 60 cenários SQL) · **S1-07** cliente Supabase + env (Zod) · **S1-08** domínio + erros · **S1-09** rotas + barra inferior · **S1-10** componentes base (05/12) |
 | **Em andamento** | **S1-06** seed: verificado localmente (S01–S09); falta `npm run db:seed` no Supabase |
-| **Próxima tarefa** | **S1-10** componentes base |
+| **Próxima tarefa** | **S1-11** auth (e-mail e senha) + consentimento LGPD |
 | **Bloqueios ativos** | Token do Supabase: revogar o colado no chat e salvar um novo como *Network secret* de `api.supabase.com` no ambiente `romper-app` (`docs/ops/supabase.md`) · Região do projeto de produção (`sa-east-1` recomendada) · P6 (confirmar beta) até 05/12 |
 | **Decisões recentes** | D-08, D-10, D-11 (SPECS §4) · React 19 / TS 6 / ESLint 9 / Tailwind 4.3.5 (CLAUDE.md) |
 | **Última sessão** | 27/11/2026 · encerrada a pedido; tudo commitado na branch `claude/romper-por-dentro-setup-2c2kat` |
@@ -154,7 +154,7 @@ Legenda: **Arquivos** · **Fazer** · **Aceite** (verificável) · **Depende de*
   - screenshot anexado.
 - **Depende de:** S1-03
 
-#### [ ] S1-10 · Componentes base (os que S1/S2 usam)
+#### [x] S1-10 · Componentes base (os que S1/S2 usam)
 - **Arquivos:** `src/ui/{Button,IconButton,Card,Eyebrow,ProgressRing,ProgressBar,StreakDots,BarChart,StatTile,Fab,ArchFrame,Banner,Field,TextArea,Sheet,Dialog,Skeleton,EmptyState}.tsx` + `*.test.tsx`, `src/features/dev/UiGallery.tsx`, `tests/e2e/contrast.spec.ts`
 - **Fazer:** implementar conforme DS §3, com variantes por prop tipada (`<Card tone="olive">`, sem `className` arbitrário para cor) e todos os estados (padrão, hover, foco, pressionado, desabilitado, carregando). Teste de contraste computado (texto × fundo real, inclusive extremos de gradiente) rodando na galeria.
 - **Aceite:**

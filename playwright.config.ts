@@ -2,6 +2,8 @@ import { defineConfig, devices } from '@playwright/test';
 
 // @playwright/test fixado em 1.63.0 = mesma versão do Chromium pré-instalado no ambiente cloud
 // (PLAYWRIGHT_BROWSERS_PATH). Não rode "playwright install".
+const DEV_ONLY = /(ui-gallery|contrast)\.spec\.ts/;
+
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: true,
@@ -9,22 +11,44 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
-    baseURL: 'http://localhost:4173',
     trace: 'off',
     locale: 'pt-BR',
     timezoneId: 'America/Sao_Paulo',
   },
   projects: [
-    // Viewport de referência do design system (iPhone 390×844)
+    // App de produção (build + preview), no viewport de referência do design system (iPhone 390×844)
     {
       name: 'mobile',
-      use: { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 } },
+      testIgnore: DEV_ONLY,
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 390, height: 844 },
+        baseURL: 'http://localhost:4173',
+      },
+    },
+    // Galeria /dev/ui: só existe no servidor de desenvolvimento
+    {
+      name: 'galeria',
+      testMatch: DEV_ONLY,
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1440, height: 900 },
+        baseURL: 'http://localhost:5173',
+      },
     },
   ],
-  webServer: {
-    command: 'npm run build && npm run preview',
-    url: 'http://localhost:4173',
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
-  },
+  webServer: [
+    {
+      command: 'npm run build && npm run preview',
+      url: 'http://localhost:4173',
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+    },
+    {
+      command: 'npm run dev',
+      url: 'http://localhost:5173',
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+    },
+  ],
 });

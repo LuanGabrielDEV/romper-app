@@ -1,6 +1,7 @@
 // Galeria de design (/dev/ui), só em desenvolvimento. Reproduz docs/design/amostra-etapa3.png
 // usando apenas classes da marca. Na S1-10 ela passa a mostrar os componentes reais de src/ui.
 import type { CSSProperties, ReactNode } from 'react';
+import { ComponentsGallery } from './ComponentsGallery';
 
 // Moldura de aparelho: medida do mockup de referência (iPhone 390×844), só nesta galeria.
 const PHONE: CSSProperties = { width: 390, height: 844 };
@@ -376,6 +377,7 @@ export default function UiGallery() {
         <TracksScreen />
         <JournalScreen />
       </div>
+      <ComponentsGallery />
     </main>
   );
 }
