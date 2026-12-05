@@ -53,7 +53,7 @@ test.describe('PWA', () => {
 
     await context.setOffline(true);
     await page.reload();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Romper por Dentro');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hoje');
     await context.setOffline(false);
   });
 });

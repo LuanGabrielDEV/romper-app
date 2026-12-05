@@ -97,6 +97,7 @@ npm run check:secrets  # antes de TODO commit: bloqueia token/chave real no diff
 - Testes do Playwright têm `tsconfig.e2e.json` próprio (Node + DOM), porque `page.evaluate` roda no navegador.
 - Regra `react-hooks` (React Compiler): nada de mutar variável dentro do render; extraia para uma função pura.
 - `/dev/ui` (galeria) só existe em `npm run dev`; em produção o código some do build.
+- **Rotas:** `react-router` 8 (`src/app/routes.tsx`). Telas da usuária dentro do `AppShell` (barra inferior conforme `isNavVisible`); `/admin` fica fora do shell e é `lazy` (não entra no pacote principal). Cada tela chama `useDocumentTitle`.
 - **Supabase no frontend:** sempre `getSupabase()` (`src/lib/supabase.ts`), criado sob demanda; configuração só por `getEnv()` (Zod). O CI usa valores de mentira e nunca fala com o Supabase real; testes de navegador interceptam a rede.
 - **Commit só depois de verificar, encadeado com `&&`** (nunca `;`): `npm run verify && npm run test:e2e && npm run db:test && npm run check:secrets && git commit`. Um `;` deixou passar um commit quebrado em 05/12.
 - Testes em `src/` rodam com tipos de navegador (sem Node): para ler arquivo de exemplo, use `import x from './arquivo?raw'`, não `node:fs`.
