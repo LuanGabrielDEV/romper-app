@@ -4,6 +4,7 @@
 
 - **Projeto Vercel:** `romper-por-dentro` (time `luangabrieldev's projects`), ligado ao repositório `LuanGabrielDEV/romper-app`.
 - O projeto `coragem-para-romper` do mesmo time é **outro produto**: não mexer.
+- **URL fixa:** https://romper-por-dentro-luangabrieldevs-projects.vercel.app (primeiro deploy em 06/12, commit `38eadd2`, conferido: headers, CSP, cache do service worker e rota de SPA).
 - **Cada push gera um deploy automático.** A branch padrão do GitHub vira "Production" no Vercel; as demais, Preview.
 - Build no Vercel: `npm ci` → `npm run build` → pasta `dist` (definido no `vercel.json`).
 

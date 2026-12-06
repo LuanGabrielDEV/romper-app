@@ -10,12 +10,12 @@
 | Campo | Valor |
 |---|---|
 | **Sprint** | S1 · Base (27/11 → 03/12) |
-| **Concluído** | Planejamento (Etapas 1–4 + Revisão 1 do design) · **S1-01** scaffold · **S1-02** CI · **S1-03** Tailwind/fontes/tokens · **S1-04** PWA · **S1-05** schema no Supabase (5 migrations, 60 cenários SQL) · **S1-07** cliente Supabase + env (Zod) · **S1-08** domínio + erros · **S1-09** rotas + barra inferior · **S1-10** componentes base · **S1-11** conta + consentimento · **S1-12** dados + cache por usuária · **S1-13** tela Hoje v0 + prova offline/logout no navegador · **S2-01** avaliação inicial e escolha da trilha (05/12) |
+| **Concluído** | Planejamento (Etapas 1–4 + Revisão 1 do design) · **S1-01** scaffold · **S1-02** CI · **S1-03** Tailwind/fontes/tokens · **S1-04** PWA · **S1-05** schema no Supabase (5 migrations, 60 cenários SQL) · **S1-07** cliente Supabase + env (Zod) · **S1-08** domínio + erros · **S1-09** rotas + barra inferior · **S1-10** componentes base · **S1-11** conta + consentimento · **S1-12** dados + cache por usuária · **S1-13** tela Hoje v0 + prova offline/logout no navegador · **S2-01** avaliação inicial e escolha da trilha (05/12) · **S1-14** `vercel.json` com CSP testada + deploy no Vercel (06/12) |
 | **Em andamento** | **S1-06** seed: verificado localmente (S01–S09); falta `npm run db:seed` no Supabase · **migration `20261205000000`** (visitante lê versões legais, para o cadastro) aplicada só localmente: falta `npm run db:push` |
-| **Próxima tarefa** | **S2-02** player de áudio: núcleo (TDD). A **S1-14** (deploy de preview no Vercel) espera o OK para publicar uma URL pública |
+| **Próxima tarefa** | **S2-02** player de áudio: núcleo (TDD). A **S1-14** foi publicada (projeto Vercel `romper-por-dentro`, `docs/ops/deploy.md`): falta a checagem manual nos celulares e o securityheaders.com |
 | **Bloqueios ativos** | Token do Supabase: revogar o colado no chat e salvar um novo como *Network secret* de `api.supabase.com` no ambiente `romper-app` (`docs/ops/supabase.md`) · Região do projeto de produção (`sa-east-1` recomendada) · P6 (confirmar beta) até 05/12 |
 | **Decisões recentes** | D-08, D-10, D-11 (SPECS §4) · React 19 / TS 6 / ESLint 9 / Tailwind 4.3.5 (CLAUDE.md) |
-| **Última sessão** | 05/12/2026 · S1-13 e S2-01 concluídas e enviadas na branch `claude/romper-por-dentro-setup-2c2kat` |
+| **Última sessão** | 06/12/2026 · resumo para a cliente + S1-14 publicada na branch `claude/romper-por-dentro-setup-2c2kat` |
 ---
 
 ## 1. Como executar cada tarefa (loop GSD)
@@ -206,7 +206,7 @@ Legenda: **Arquivos** · **Fazer** · **Aceite** (verificável) · **Depende de*
 - **Feito (05/12):** `today.spec.ts` roda com o Supabase **simulado na rede** (o CI nunca fala com o banco real); o mesmo fluxo contra o banco de verdade está nos cenários T11–T13 e **T58** (upsert da resposta com `client_id`, como o app faz). Prints e contraste AA da tela real em `today.spec.ts` (dia, pergunta, celebração, aguardando). Rodar com a usuária do seed no dev fica para depois do `db:seed` remoto.
 - **Depende de:** S1-06, S1-12, S1-10
 
-#### [ ] S1-14 · Deploy de preview
+#### [~] S1-14 · Deploy de preview (publicado em 06/12; falta a checagem manual de instalação no iPhone/Android e a nota do securityheaders.com)
 - **Arquivos:** `vercel.json` (headers, rewrites SPA), `docs/ops/deploy.md`
 - **Fazer:**
   - deploy da branch no Vercel com as variáveis do dev;
